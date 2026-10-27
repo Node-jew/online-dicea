@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Color Dice | Dice Simulator</title>
+<meta name="theme-color" content="#33aaff"/>
+<!-- LOCAL FONTS -->
+<link rel="preload" as="font" href="fonts/Marvin-webfont.woff2" type="font/woff2">
+<link rel="preload" as="font" href="fonts/dicefont.woff" type="font/woff">
+<link id="theme-css" rel="stylesheet" href="style.css"/>
+<style>
+#dice-wrap{padding:10px 0}
+#top-wrapper{text-align:center}
+#streamer-widget-right,#streamer-widget-left{position:relative;display:inline-block;z-index:1;width:100%;text-align:center;max-width:300px;border-radius:20px;border:5px solid rgba(255,255,255,.5);padding:20px 15px 10px;box-sizing:border-box;box-shadow:2px 2px 5px 1px rgba(0,98,183,.33);vertical-align:top}
+#streamer-widget-right{margin-left:10px}
+#streamer-widget-left{margin-right:10px}
+@media (max-width:1110px){#streamer-widget-right,#streamer-widget-left{display:none}}
+#streamer-widget-left h4,#streamer-widget-right h4{margin-bottom:15px;font-size:16px;font-weight:400}
+a.streamer{display:block;border:2px solid rgba(255,255,255,.2);border-radius:10px;margin-bottom:5px;padding:4px 3px;background:rgba(225,225,225,.2)}
+a.streamer:hover{background:rgba(225,225,225,.35)}
+a.streamer.highlight{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.5)}
+a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
+.streamer-nickname{font-size:15px;display:inline-block;width:calc(100% - 65px);text-align:left;margin-left:7px;vertical-align:middle;letter-spacing:-.01em;line-height:1.45em}
+.streamer-handle{display:block;font-size:13px;font-family:Arial,sans-serif;font-weight:700}
+.streamer-avatar{display:inline-block;height:47px;width:47px;vertical-align:middle;box-sizing:border-box;position:relative}
+.streamer-avatar img{border-radius:50%;width:47px;height:47px;box-sizing:border-box;border:2px solid #fff}
+.streamer-avatar img.live{border:3px solid #fe2c55}
+.live-indicator{background:#fe2c55;position:absolute;bottom:-2px;left:50%;font-size:11px;font-family:Arial,sans-serif;transform:translate(-50%,0);text-align:center;line-height:11px;padding:1px 3px;border-radius:3px;font-weight:700}
+.badge{width:18px;height:18px;fill:#fff;vertical-align:middle;margin-left:3px;margin-bottom:2px}
+#streamer-widget-mobile{position:relative;display:block;z-index:1;width:100%;text-align:center;border-radius:20px;border:5px solid rgba(255,255,255,.5);padding:35px 15px 10px;box-sizing:border-box;box-shadow:2px 2px 5px 1px rgba(0,98,183,.33);max-height:270px;overflow-y:scroll;scrollbar-width:thin;-webkit-overflow-scrolling:touch;scrollbar-color:rgba(255,255,255,.5) rgba(255,255,255,.3)}
+@media (min-width:1110px){#streamer-widget-mobile,#show-streamers{display:none!important}}
+#streamer-widget-mobile h4{margin-bottom:15px;font-size:18px}
+#streamer-widget-mobile a.streamer{padding:2px 5px}
+#streamer-widget-mobile .streamer-nickname{font-size:14px;width:calc(100% - 50px);margin-left:10px}
+#streamer-widget-mobile .streamer-avatar,#streamer-widget-mobile .streamer-avatar img{height:32px;width:32px}
+#streamer-widget-mobile .streamer-avatar img{border-width:1px}
+#streamer-widget-mobile .streamer-avatar img.live{border:2px solid #fe2c55}
+#streamer-widget-mobile .live-indicator{font-size:10px;padding:0 2px}
+#streamer-widget-mobile .badge{width:16px;height:16px;margin-left:5px}
+.close-x{position:absolute;top:10px;right:10px;font-size:12px;cursor:pointer;background:rgba(255,255,255,.2);width:22px;height:22px;border-radius:50%}
+#roll-button2{display:none;margin:15px auto 10px;width:calc(100% - 10px);box-sizing:border-box;font-size:22px}
+@media (max-width:640px){#roll-button2{display:block!important}#roll-button{display:none!important}}
+.count-btn{padding:0 10px;cursor:pointer;font-family:Arial,sans-serif;font-weight:700;font-size:16px;min-width:48px;box-sizing:border-box}
+.count-btn:hover{background:rgba(255,255,255,.2)}
+.stats-badge{background:#fff;border-radius:4px;padding:1px 7px;margin:3px;display:inline-block;font-size:14px;font-family:Arial,sans-serif;font-weight:700}
+.hist-dice{vertical-align:middle;margin:5px 2px;background:#fff!important;font-size:32px!important;width:32px!important;height:32px!important;border-radius:5px!important}
+.num-die{display:inline-block;background:#fff;color:#222;font-family:Arial,sans-serif;font-weight:700;text-align:center;border-radius:12px;width:100px;height:100px;line-height:100px;font-size:44px;margin:5px}
+
+/* THE COLOR BLOCK CSS */
+.color-block {
+    width: 90px;
+    height: 90px;
+    border-radius: 25px;
+    border: 10px solid #fff;
+    position: relative;
+    background-color: #e0e0e0;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 6px 6px 12px rgba(0,0,0,0.3), -4px -4px 10px rgba(255, 255, 255, 0.8);
+    transition: background-color 0.3s ease-in-out;
+    animation: none;
+    transform-style: preserve-3d;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 5px;
+}
+.color-block .dot {
+    width: 18px;
+    height: 18px;
+    background-color: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 15px #fff, 0 0 5px #fff;
+}
+.color-block.small-hist {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid #fff;
+    margin: 2px;
+}
+.color-block.small-hist .dot {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 5px #fff;
+}
+
+/* EXCLUSION PILLS CSS */
+.exclude-section {
+    margin: 15px auto;
+    max-width: 400px;
+    text-align: center;
+}
+.exclude-title {
+    color: #ff6b6b;
+    font-family: "Marvin", Arial, sans-serif;
+    font-size: 16px;
+    margin-bottom: 12px;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+.exclude-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.color-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: "Marvin", Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+    transition: all 0.2s ease;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.6);
+    user-select: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+.color-pill:hover {
+    transform: scale(1.05);
+}
+.color-pill.excluded {
+    opacity: 0.4;
+    filter: grayscale(0.8);
+    border-color: #000;
+    transform: scale(0.95);
+}
+.color-pill .check {
+    margin-left: 8px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+}
+
+/* SHAKE ANIMATION */
+@keyframes shake {
+    0% { transform: translate(2px, 2px) rotate(0deg); }
+    10% { transform: translate(-2px, -3px) rotate(-2deg); }
+    20% { transform: translate(-4px, 0px) rotate(2deg); }
+    30% { transform: translate(4px, 3px) rotate(0deg); }
+    40% { transform: translate(2px, -2px) rotate(2deg); }
+    50% { transform: translate(-2px, 3px) rotate(-2deg); }
+    60% { transform: translate(-4px, 2px) rotate(0deg); }
+    70% { transform: translate(4px, 2px) rotate(-2deg); }
+    80% { transform: translate(-2px, -2px) rotate(2deg); }
+    90% { transform: translate(2px, 3px) rotate(0deg); }
+    100% { transform: translate(2px, -3px) rotate(-2deg); }
+}
+.loader-dice {
+    animation: shake 0.15s infinite !important;
+}
+.color-block.shaking {
+    animation: shake 0.15s infinite !important;
+    transition: none !important;
+}
+
+.toggle-container{display:inline-flex;align-items:center;gap:10px;margin:15px 0;font-family:sans-serif;font-size:14px;color:#fff}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;cursor:pointer;background:#444;border-radius:999px;transition:.25s}
+.slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+.switch-name{font-weight:700;font-size:18px}
+.switch input:checked+.slider{background:#fe2c55}
+.switch input:checked+.slider::before{transform:translateX(20px)}
+.dice-wrapper,.num-die,.color-block,#title{transition:filter .25s ease}
+.blurred{filter:blur(20px) opacity(.9);cursor:pointer}
+.blurred2{filter:blur(7px) opacity(.9);cursor:pointer}
+</style>
+</head>
+<body>
+<!-- AUDIO FILES -->
+<audio id="roll-sound" src="sounds/roll.ogg" preload="auto"></audio>
+<audio id="success-sound" src="sounds/success.ogg" preload="auto"></audio>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="vb" viewBox="0 0 22 22"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></symbol></svg>
+
+<div class="loader">
+	<div class="loader-wrapper">
+		<div class="loader-loader">
+			<h1 id="lt" class="loader-title"></h1>
+			<div class='loader-dice dice-wrapper size-100'><i class='df-solid-small-dot-d6-1 rounded-dice' style='background:#fff;color:rgba(0,0,0,0.08);'></i></div><div class='loader-dice dice-wrapper size-100'><i class='df-solid-small-dot-d6-1 rounded-dice' style='background:#fff;color:rgba(0,0,0,0.08);'></i></div><div class='loader-dice dice-wrapper size-100'><i class='df-solid-small-dot-d6-1 rounded-dice' style='background:#fff;color:rgba(0,0,0,0.08);'></i></div><div class='loader-dice dice-wrapper size-100'><i class='df-solid-small-dot-d6-1 rounded-dice' style='background:#fff;color:rgba(0,0,0,0.08);'></i></div>
+		</div>
+	</div>
+</div>
+
+<div id="content"><div class="inner">
+  <div class="card full block centered">
+    <h1 id="title" class="title pc-only"><a href="#"><img id="logo" src="images/logo-new.png" width="auto" height="70"></a></h1>
+    <h1 class="title mob-only"><a href="#"><img src="images/logo-new-mob.png" width="auto" height="40"></a></h1>
+    <h3 id="sub-title">Virtual Dice Simulator</h3>
+  </div>
+
+  <div id="top-wrapper">
+    <div id="streamer-widget-left" class="filled"></div>
+
+    <div id="dice-roll-box" class="card two-thirds inline-block padded more-rounded filled">
+      <h3 id="sub-title2">Roll Color Dice</h3>
+      <select id="num-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);"></select><select id="type-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);">
+        <option value="d4">4-sided</option><option value="d6">6-sided</option><option value="d8">8-sided</option>
+        <option value="d10">10-sided</option><option value="d12">12-sided</option><option value="d20">20-sided</option>
+        <option value="color-dice" selected>Color Dice</option>
+      </select><select id="theme-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);">
+        <option style="color:#aaa" value="blue" selected>Select Theme</option>
+        <option style="color:#08f" value="blue">Blue</option><option style="color:#08f" value="sab-blue">Sab-Blue</option>
+        <option style="color:#008000" value="green">Green</option><option style="color:#008000" value="sab-green">Sab-Green</option>
+        <option style="color:#B22222" value="red">Red</option><option style="color:#B22222" value="sab-red">Sab-Red</option>
+        <option style="color:#EE82EE" value="pink">Pink</option>
+        <option style="color:#222" value="bw">B&amp;W</option><option style="color:#222" value="sab-black">Sab-Black</option>
+        <option style="color:goldenrod" value="sab-heaven">Heaven</option>
+        <option style="color:#B22222" value="sab-hell">Hell</option>
+        <option style="color:#08f" value="sab-underwater">Underwater</option>
+      </select>
+
+      <div id="dice-wrap"></div>
+
+      <a href="#" id="roll-button2" class="roll-button rounded" style="padding:12px 0!important;">Go Again !</a>
+      <a href="#" id="roll-button" class="roll-button rounded" style="padding:12px 0!important;">Go Again !</a>
+
+      <div style="width:calc(100% - 10px);margin:5px auto 0;position:relative;">
+        <div id="count" class="noselect" style="background:rgba(225,225,225,.3);margin:0 auto 5px;border:2px solid rgba(255,255,255,.2);border-radius:4px;font-size:36px;font-family:Arial,sans-serif;font-weight:700;padding:12px 10px;">0</div>
+        <div style="position:absolute;top:50%;left:0;transform:translate(0,-50%);background:rgba(255,255,255,.15);border-radius:2px;"><div id="minus-btn" class="count-btn noselect">-1</div><div id="minus-btn-10" class="count-btn noselect">-10</div></div>
+        <div style="position:absolute;top:50%;right:0;transform:translate(0,-50%);background:rgba(255,255,255,.15);border-radius:2px;"><div id="plus-btn" class="count-btn noselect">+1</div><div id="plus-btn-10" class="count-btn noselect">+10</div></div>
+      </div>
+
+      <span id="game-roll-streak" style="margin:10px 0;display:inline-block;font-family:Arial,sans-serif;font-size:14px;background:rgba(225,225,225,.3);border-radius:4px;padding:0 7px;">Roll Streak: <span id="streak">0</span></span>
+
+      <p id="color-note" style="font-size:14px;margin:10px 0;font-family:Arial,sans-serif;font-weight:700;background:rgba(225,225,225,.3);border-radius:4px;padding:2px 0;text-transform:none;">Possible colors are: <span style="color:red">Red</span>, <span style="color:orange">Orange</span>, <span style="color:gold">Yellow</span>, <span style="color:green">Green</span>, <span style="color:blue">Blue</span> and <span style="color:purple">Purple</span>.</p>
+
+      <!-- EMBEDDED CONTROLLER UI -->
+      <div class="exclude-section" id="exclude-ui" style="display: none;">
+        <div class="exclude-title">გამორთეთ ფერი (რომ არ ამოვიდეს):</div>
+        <div class="exclude-pills" id="exclude-pills"></div>
+      </div>
+
+      <div id="show-streamers" onclick="toggleMobile(true)" style="display:none;text-decoration:underline;cursor:pointer;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin-bottom:10px;">Show Top Streamers ↓</div>
+      <div id="show-history" onclick="toggleHistory(true)" style="display:none;text-decoration:underline;cursor:pointer;margin-top:5px;font-family:Arial,sans-serif;font-size:14px;">Your Last 20 Rolls ↓</div>
+
+      <div class="toggle-container"><span class="switch-name">Anti-Ban Mode</span>
+        <label class="switch"><input type="checkbox" id="blurToggle"><span class="slider"></span></label></div>
+    </div>
+
+    <div id="streamer-widget-right" class="filled"></div>
+  </div>
+
+  <div class="separator-xs"></div>
+  <div id="streamer-widget-mobile" class="card two-thirds block padded more-rounded filled"></div>
+  <div class="separator-xs"></div>
+
+  <div id="history" class="card two-thirds block padded more-rounded filled" style="text-align:center;padding-top:35px;">
+    <div class="close-x" onclick="toggleHistory(false)">x</div>
+    <h4 class="section-title">Your Last 20 Rolls</h4>
+    <div id="stats" style="margin-bottom:20px;background:rgba(225,225,225,.3);border-radius:8px;padding:10px;">
+      <div style="margin-bottom:5px;font-size:16px;text-align:left;margin-left:3px;">Stats:</div>
+      <div id="stats-body" style="text-align:left;"></div>
+    </div>
+    <div class="card full block rounded" style="text-align:left;"><div class="section-text" id="history-list"></div></div>
+  </div>
+
+  <div class="separator-xs"></div>
+  <div class="card two-thirds block padded more-rounded filled">
+    <h4 class="section-title">How do these virtual dice work?</h4>
+    <div class="card full block rounded"><div class="section-text" style="text-transform:none;">
+      <p>This page uses virtual dice that assign equal probability to every possible outcome. Click “Go Again” to re-roll all the dice on this page.</p>
+      <p>Choose between 1 and 100 dice. Color dice have 6 sides and 6 colors: <span style="color:red">Red</span>, <span style="color:orange">Orange</span>, <span style="color:gold">Yellow</span>, <span style="color:green">Green</span>, <span style="color:blue">Blue</span> and <span style="color:purple">Purple</span>.</p>
+    </div></div>
+  </div>
+  <div class="separator-xs"></div>
+</div></div>
+
+<footer id="footer"><div class="inner"><div class="sub-inner"><div class="copyright">&copy; 2026 DICE</div></div></div></footer>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+// ---------- dice mechanism ----------
+const COLORS = ['red', 'orange', 'gold', 'green', 'blue', 'purple'];
+const HEX_COLORS = { 'red': '#ff0000', 'orange': '#ffa500', 'gold': '#ffd700', 'green': '#008000', 'blue': '#0000ff', 'purple': '#800080' };
+const rnd = n => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+  do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; };
+const $num = $('#num-select'), $type = $('#type-select');
+for (let i = 1; i <= 100; i++) $num.append(`<option value="${i}">${i} ${i == 1 ? 'die' : 'dice'}</option>`);
+$num.val(4);
+
+let lastRoll = [], history = [], streak = 0;
+window.localExcluded = []; // Make it global for the controller
+
+function rollOnce() {
+  const n = +$num.val(), t = $type.val();
+  const sides = t === 'color-dice' ? 6 : +t.slice(1);
+  const r = [];
+  for (let i = 0; i < n; i++) {
+      if (t === 'color-dice' && window.localExcluded.length > 0) {
+          const valid = COLORS.filter(c => !window.localExcluded.includes(c));
+          const pool = valid.length > 0 ? valid : COLORS;
+          r.push(COLORS.indexOf(pool[rnd(pool.length)]));
+      } else {
+          r.push(rnd(sides));
+      }
+  }
+  return {t, r};
+}
+
+function dieHTML(t, v, small) {
+  if (t === 'color-dice') {
+    const cssColor = HEX_COLORS[COLORS[v]];
+    if (small) {
+      return `<div class="color-block small-hist" style="background-color:${cssColor};"><div class="dot"></div></div>`;
+    }
+    return `<div class="color-block" style="background-color:${cssColor};"><div class="dot" style="background-color: #fff;"></div></div>`;
+  }
+  if (small) return `<span class="stats-badge" style="color:#222">${v+1}</span>`;
+  return `<div class="num-die">${v+1}</div>`;
+}
+
+function render() {
+  const {t, r} = lastRoll;
+  $('#dice-wrap').html(r.map(v => dieHTML(t, v, false)).join(''));
+  $('#sub-title2').text(t === 'color-dice' ? 'Roll Color Dice' : 'Roll ' + t.toUpperCase());
+  $('#color-note').toggle(t === 'color-dice');
+  applyBlur();
+}
+
+function renderHistory() {
+  const cur = history[0]; if (!cur) return;
+  if (cur.t === 'color-dice') {
+    const c = Array(6).fill(0);
+    history.forEach(h => h.t === 'color-dice' && h.r.forEach(v => c[v]++));
+    $('#stats-body').html(c.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).filter(x => x[0])
+      .map(([n, i]) => `<span class="stats-badge noselect" style="color:${COLORS[i]}!important;">${dieHTML('color-dice', i, true)}x${n}</span>`).join(''));
+  } else $('#stats-body').html(`<span class="stats-badge">Sum: ${cur.r.reduce((a, b) => a + b + 1, 0)}</span>`);
+  $('#history-list').html(history.map((h, i) =>
+    `<div style="border-bottom:1px dashed #fff;padding-bottom:5px;margin-bottom:5px;">${i == 0 ? "<div style='padding-left:10px;'>This roll:</div>" : i == 1 ? "<div style='padding-left:10px;'>Previous rolls:</div>" : ''}
+     <div style="margin-right:5px;text-align:right;width:25px;display:inline-block;vertical-align:middle;">${i+1}.</div>${h.r.map(v => dieHTML(h.t, v, true)).join('')}</div>`).join(''));
+}
+
+// ---------- Audio & Sequence ----------
+const rollAudio = document.getElementById('roll-sound');
+const successAudio = document.getElementById('success-sound');
+let busy = false;
+let timeout1 = null;
+let timeout2 = null;
+const titles = ["What Color Will It Be?","Rolling..","Color Me Surprised!","Amazing!","Let's Roll!","Let's Go!","Good Luck!","Fingers Crossed..","Feeling Lucky?"];
+
+window.playRollSequence = async function() {
+  if (busy) return;
+  busy = true;
+  
+  $('.loader').removeClass('hide');
+  $('#lt').css('visibility','visible').text(titles[rnd(titles.length)]);
+  
+  rollAudio.load();
+  rollAudio.currentTime = 0;
+  rollAudio.play().catch(e => console.log("Audio Error:", e));
+
+  clearTimeout(timeout1);
+  clearTimeout(timeout2);
+
+  const n = +$num.val();
+  const t = $type.val();
+  let finalColors = [];
+
+  if (window.remoteRoomId) {
+      try {
+          const resp = await fetch(`${window.BACKEND_URL}/get-outcome?room=${window.remoteRoomId}&dice_count=${n}`);
+          const data = await resp.json();
+          if (data.success && Array.isArray(data.colors) && data.colors.length === n) {
+              finalColors = data.colors.map(c => COLORS.indexOf(c));
+          }
+      } catch (err) {
+          console.log('[Remote] fetch failed', err);
+      }
+  }
+
+  if (finalColors.length === 0) {
+      const sides = t === 'color-dice' ? 6 : +t.slice(1);
+      for (let i = 0; i < n; i++) {
+          if (t === 'color-dice' && window.localExcluded.length > 0) {
+              const valid = COLORS.filter(c => !window.localExcluded.includes(c));
+              const pool = valid.length > 0 ? valid : COLORS;
+              finalColors.push(COLORS.indexOf(pool[rnd(pool.length)]));
+          } else {
+              finalColors.push(rnd(sides));
+          }
+      }
+  }
+
+  timeout1 = setTimeout(() => { 
+    $('.loader').addClass('hide');
+
+    successAudio.load();
+    successAudio.currentTime = 0;
+    successAudio.play().catch(e => console.log("Audio Error:", e));
+
+    lastRoll = { t: t, r: finalColors };
+    history.unshift(lastRoll); history = history.slice(0, 20);
+    const first = finalColors[0], same = finalColors.every(v => v === first);
+    if (same && finalColors.length > 1) streak++; else streak = 0;
+    $('#streak').text(streak);
+    renderHistory();
+
+    $('#sub-title2').text(t === 'color-dice' ? 'Roll Color Dice' : 'Roll ' + t.toUpperCase());
+    $('#color-note').toggle(t === 'color-dice');
+
+    if (t === 'color-dice') {
+        let html = '';
+        for (let i = 0; i < n; i++) {
+            html += `<div class="color-block shaking" style="background-color:#e0e0e0;"><div class="dot"></div></div>`;
+        }
+        $('#dice-wrap').html(html);
+        applyBlur();
+
+        timeout2 = setTimeout(() => {
+            $('#dice-wrap .color-block').removeClass('shaking');
+            const diceEls = $('#dice-wrap .color-block');
+            diceEls.each(function(index) {
+                if (index < finalColors.length) {
+                    $(this).css('background-color', COLORS[finalColors[index]]);
+                }
+            });
+            busy = false; 
+        }, 100);
+    } else {
+        $('#dice-wrap').html(finalColors.map(v => dieHTML(t, v, false)).join(''));
+        $('#dice-wrap .dice-wrapper, #dice-wrap .num-die').addClass('shaking');
+        applyBlur();
+
+        timeout2 = setTimeout(() => {
+            $('#dice-wrap .dice-wrapper, #dice-wrap .num-die').removeClass('shaking');
+            busy = false; 
+        }, 100);
+    }
+
+  }, 500);
+};
+
+$('#roll-button,#roll-button2').on('click', function (e) {
+  e.preventDefault(); 
+  window.playRollSequence();
+});
+
+$('#type-select,#num-select').on('change', () => {
+    lastRoll = rollOnce();
+    render(); renderHistory();
+});
+const score = d => { const el = $('#count'), s = parseInt(el.text(), 10) + d; el.text(s > 0 ? '+' + s : s); };
+$('#minus-btn').on('click', () => score(-1)); $('#minus-btn-10').on('click', () => score(-10));
+$('#plus-btn').on('click', () => score(1));   $('#plus-btn-10').on('click', () => score(10));
+$('#theme-select').on('change', function () {
+  const t = this.value;
+  $('#theme-css').attr('href', t === 'blue' ? 'style.css' : `https://www.online-dice.com/css/${t}.php?v=082526`);
+});
+function toggleHistory(show) { $('#history').toggle(show); $('#show-history').toggle(!show); }
+function toggleMobile(show) { $('#streamer-widget-mobile').toggle(show); $('#show-streamers').toggle(!show); }
+
+// anti-ban blur
+const blurT = document.getElementById('blurToggle');
+let blurOn = false;
+function applyBlur() {
+  blurOn = blurT.checked;
+  $('#dice-wrap .color-block,#dice-wrap .num-die').toggleClass('blurred', blurOn);
+  $('#history .color-block').toggleClass('blurred2', blurOn);
+  $('#num-select,#type-select,#theme-select,#lt,.title').toggleClass('blurred', blurOn);
+  $('#sub-title2').html(blurOn ? '&nbsp;' : (lastRoll.t === 'color-dice' ? 'Roll Color Dice' : 'Roll ' + (lastRoll.t || '').toUpperCase()));
+}
+$(blurT).on('change', applyBlur);
+$(document).on('mouseover touchstart', '.blurred', function () { if (blurOn) $(this).removeClass('blurred'); });
+$(document).on('mouseleave touchend touchcancel', '#dice-wrap .color-block,#dice-wrap .num-die', function () { if (blurOn) $(this).addClass('blurred'); });
+
+// ---------- streamers ----------
+const L = [
+  ['vexblx1','vexy',1,1,1],['twitch.xnszn','XnSZN',1,1,1,'twitch_xnszn'],['pvesherwprimeaccount','pvesherw',1,1,1,'pvesherw'],
+  ['rikkywrld','rikkywrld',1,1,1],['utokis_on','utokis',1,1,1],['mxrganalt','Mxrgan',0,1,0],['ljuniortt','ljuniortt',0,1,0],
+  ['kanzothegoat','kanzo',0,1,0],['bakedcucu.mma','BakedCUCU.MMA',0,1,0,'bakedcucu_mma'],['deets_gaming','Deets Gaming',1,0,0]];
+const R = [
+  ['frexx180','Frexx',1],['xtypv1','example',1],['ralato','ralato',1],['nandox.ff1','nandoX',1,0,0,'nandoxff1'],
+  ['its.will1am','wavy',1,0,0,'wavy'],['nexo847','nexo',1],['diegomenechelli','Dieguinn',1],['lerb942','lerb',1],
+  ['meliodasgbs','MeliodasGBS',1,0,0,'meliodasgbs2'],['oshaolin07','O SHAOLIN',1]];
+const badge = '<svg class="badge"><use href="#vb"/></svg>';
+function streamer([h, n, v, live, hl, f], mob) {
+  const img = `https://www.online-dice.com/images/streamers/${f || h.replace(/\./g, '_')}.jpeg`, sz = mob ? 32 : 47;
+  return `<a target="_blank" rel="noopener" href="https://www.tiktok.com/@${h}${live ? '/live' : ''}" class="streamer${live ? ' live' : ''}${hl ? ' highlight' : ''}">
+    <div class="streamer-avatar"><img src="${img}" width="${sz}" height="${sz}"${live ? ' class="live"' : ''}>${live ? '<div class="live-indicator">Live</div>' : ''}</div>
+    <div class="streamer-nickname"><span style="vertical-align:middle;">${n}</span>${v ? badge : ''}<span class="streamer-handle"${mob ? ' style="display:inline-block;vertical-align:middle;margin-left:5px"' : ''}>@${h}</span></div></a>`;
+}
+$('#streamer-widget-left').html('<h4>Our Top Streamers</h4>' + L.map(s => streamer(s)).join(''));
+$('#streamer-widget-right').html('<h4>Our Top Streamers</h4>' + R.map(s => streamer(s)).join(''));
+$('#streamer-widget-mobile').html('<div class="close-x" onclick="toggleMobile(false)">x</div><h4 class="section-title">Our Top Streamers</h4>' + L.concat(R).map(s => streamer(s, true)).join(''));
+
+// ---------- initial start ----------
+$('#lt').css('visibility','visible').text(titles[rnd(titles.length)]);
+lastRoll = rollOnce();
+history.unshift(lastRoll);
+render(); renderHistory();
+toggleHistory(true); toggleMobile(true);
+setTimeout(() => { $('.loader').addClass('hide'); }, 500);
+</script>
+
+<!-- ============================================================ -->
+<!-- REMOTE CONTROL ADDITIONS (INTEGRATED)                        -->
+<!-- ============================================================ -->
+<script>
+(function() {
+    'use strict';
+
+    const BACKEND_URL = 'https://dice-557g.onrender.com';
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room');
+
+    // Set globals so the local script can fetch outcomes
+    window.BACKEND_URL = BACKEND_URL;
+    window.remoteRoomId = roomId;
+
+    async function fetchExclusions() {
+        if (!roomId) return;
+        try {
+            const resp = await fetch(`${BACKEND_URL}/get-exclusions?room=${encodeURIComponent(roomId)}`);
+            const data = await resp.json();
+            if (data.success && Array.isArray(data.excluded)) {
+                window.localExcluded = data.excluded;
+                renderExclusions();
+            }
+        } catch (err) {
+            console.log('[Remote] Could not fetch exclusions:', err);
+        }
+    }
+
+    function setupDropdownOverride() {
+        if (typeof window.jQuery === 'undefined') {
+            setTimeout(setupDropdownOverride, 100);
+            return;
+        }
+        const $ = window.jQuery;
+
+        $("#type-select,#num-select").off("change").on("change", function() {
+            const dice_num = $("#num-select").val();
+            const dice_type = $("#type-select").val();
+            let newlink;
+            if (dice_type === "color-dice" || dice_type === "perya-color-game") {
+                newlink = "https://www.online-dice.com/roll-color-dice/" + dice_num + "/";
+            } else {
+                newlink = "https://www.online-dice.com/roll-dice/" + dice_num + "/" + dice_type + "/";
+            }
+            if (roomId) newlink += '?room=' + encodeURIComponent(roomId);
+            window.location = newlink;
+        });
+
+        $("#lang-select").off("change").on("change", function() {
+            const lang = $(this).val();
+            const dice_num = $("#num-select").val();
+            let url = "https://www.online-dice.com/" + lang + "/roll-color-dice/" + dice_num + "/";
+            if (roomId) url += "?room=" + encodeURIComponent(roomId);
+            window.location = url;
+        });
+    }
+
+    // Expose functions globally for the UI
+    window.renderExclusions = function() {
+        const container = document.getElementById('exclude-pills');
+        const ui = document.getElementById('exclude-ui');
+        if (!container || !ui) return;
+
+        ui.style.display = 'block';
+        container.innerHTML = '';
+        const order = ['red', 'orange', 'gold', 'green', 'blue', 'purple'];
+        
+        order.forEach(color => {
+            const isExcluded = window.localExcluded.includes(color);
+            const pill = document.createElement('div');
+            pill.className = 'color-pill' + (isExcluded ? ' excluded' : '');
+            pill.style.backgroundColor = HEX_COLORS[color];
+            pill.innerHTML = `${color.toUpperCase()} <span class="check">${isExcluded ? '❌' : '✅'}</span>`;
+            pill.onclick = () => window.toggleExclusion(color);
+            container.appendChild(pill);
+        });
+    };
+
+    window.toggleExclusion = async function(color) {
+        if (window.localExcluded.includes(color)) {
+            window.localExcluded = window.localExcluded.filter(c => c !== color);
+        } else {
+            if (window.localExcluded.length >= 5) return;
+            window.localExcluded.push(color);
+        }
+        
+        window.renderExclusions();
+        
+        if (roomId) {
+            try {
+                await fetch(`${BACKEND_URL}/set-exclusions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ room: roomId, excluded: window.localExcluded })
+                });
+            } catch (e) { console.log("Could not save exclusions", e); }
+        }
+    };
+
+    setupDropdownOverride();
+    fetchExclusions();
+    window.renderExclusions();
+})();
+</script>
+</body>
+</html>
