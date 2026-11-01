@@ -148,23 +148,22 @@
 }
 .id-display {
     display: flex;
-    align-items: center;
+    align-items: baseline; /* Aligns bottom of text */
     justify-content: center;
-    gap: 8px;
+    gap: 5px;
     margin-bottom: 15px;
     font-family: Arial, sans-serif;
     color: #fff;
-    /* Thin subtle shadow instead of thick outline */
     text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
     white-space: nowrap;
 }
 .id-label {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 400; /* Thin ID text */
 }
 #game-id-text {
-    font-size: 26px;
-    font-weight: 800;
+    font-size: 20px; /* Smaller overall size */
+    font-weight: 700;
     letter-spacing: 0.05em;
 }
 .verify-btn {
