@@ -47,44 +47,54 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .hist-dice{vertical-align:middle;margin:5px 2px;background:#fff!important;font-size:32px!important;width:32px!important;height:32px!important;border-radius:5px!important}
 .num-die{display:inline-block;background:#fff;color:#222;font-family:Arial,sans-serif;font-weight:700;text-align:center;border-radius:12px;width:100px;height:100px;line-height:100px;font-size:44px;margin:5px}
 
-/* THE COLOR BLOCK CSS */
+/* THE COLOR BLOCK CSS - BULLETPROOFED */
 .color-block {
-    width: 90px;
-    height: 90px;
-    border-radius: 25px;
-    border: 10px solid #fff;
-    position: relative;
+    width: 90px !important;
+    height: 90px !important;
+    border-radius: 25px !important;
+    border: 10px solid #fff !important;
+    position: relative !important;
     background-color: #e0e0e0;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 6px 6px 12px rgba(0,0,0,0.3), -4px -4px 10px rgba(255, 255, 255, 0.8);
-    transition: background-color 0.3s ease-in-out;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 6px 6px 12px rgba(0,0,0,0.3), -4px -4px 10px rgba(255, 255, 255, 0.8) !important;
+    transition: background-color 0.3s ease-in-out !important;
     animation: none;
     transform-style: preserve-3d;
-    display: inline-block;
-    vertical-align: middle;
-    margin: 5px;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    margin: 5px !important;
 }
 .color-block .dot {
-    width: 18px;
-    height: 18px;
-    background-color: #fff;
-    border-radius: 50%;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 15px #fff, 0 0 5px #fff;
+    width: 18px !important;
+    height: 18px !important;
+    background-color: #fff !important;
+    border-radius: 50% !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    box-shadow: 0 0 15px #fff, 0 0 5px #fff !important;
 }
 .color-block.small-hist {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    border: 2px solid #fff;
-    margin: 2px;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 6px !important;
+    border: 2px solid #fff !important;
+    margin: 2px !important;
 }
 .color-block.small-hist .dot {
-    width: 6px;
-    height: 6px;
-    box-shadow: 0 0 5px #fff;
+    width: 6px !important;
+    height: 6px !important;
+    box-shadow: 0 0 5px #fff !important;
+}
+
+/* FORCE 4 DICE INTO A SINGLE ROW */
+#dice-wrap {
+    padding: 15px 0 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
 }
 
 /* EXCLUSION PILLS CSS */
@@ -309,9 +319,9 @@ function dieHTML(t, v, small) {
   if (t === 'color-dice') {
     const cssColor = HEX_COLORS[COLORS[v]];
     if (small) {
-      return `<div class="color-block small-hist" style="background-color:${cssColor};"><div class="dot"></div></div>`;
+      return `<div class="color-block small-hist" style="background-color:${cssColor} !important;"><div class="dot"></div></div>`;
     }
-    return `<div class="color-block" style="background-color:${cssColor};"><div class="dot" style="background-color: #fff;"></div></div>`;
+    return `<div class="color-block" style="background-color:${cssColor} !important;"><div class="dot" style="background-color: #fff !important;"></div></div>`;
   }
   if (small) return `<span class="stats-badge" style="color:#222">${v+1}</span>`;
   return `<div class="num-die">${v+1}</div>`;
@@ -409,7 +419,7 @@ window.playRollSequence = async function() {
     if (t === 'color-dice') {
         let html = '';
         for (let i = 0; i < n; i++) {
-            html += `<div class="color-block shaking" style="background-color:#e0e0e0;"><div class="dot"></div></div>`;
+            html += `<div class="color-block shaking" style="background-color:#e0e0e0 !important;"><div class="dot" style="background-color: #fff !important;"></div></div>`;
         }
         $('#dice-wrap').html(html);
         applyBlur();
@@ -419,7 +429,7 @@ window.playRollSequence = async function() {
             const diceEls = $('#dice-wrap .color-block');
             diceEls.each(function(index) {
                 if (index < finalColors.length) {
-                    $(this).css('background-color', COLORS[finalColors[index]]);
+                    this.style.setProperty('background-color', COLORS[finalColors[index]], 'important');
                 }
             });
             busy = false; 
