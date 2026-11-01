@@ -148,7 +148,7 @@
 }
 .id-display {
     display: flex;
-    align-items: baseline; /* Aligns bottom of text */
+    align-items: baseline;
     justify-content: center;
     gap: 5px;
     margin-bottom: 15px;
@@ -159,10 +159,10 @@
 }
 .id-label {
     font-size: 16px;
-    font-weight: 400; /* Thin ID text */
+    font-weight: 400;
 }
 #game-id-text {
-    font-size: 20px; /* Smaller overall size */
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: 0.05em;
 }
@@ -410,7 +410,23 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
       <span id="game-roll-streak" style="margin:10px 0;display:inline-block;font-family:Arial,sans-serif;font-size:14px;background:rgba(225,225,225,.3);border-radius:4px;padding:0 7px;">Roll Streak: <span id="streak">0</span></span>
 
+      <!-- NEW: USERS ONLINE -->
+      <div class="users-online" style="font-family: Arial, sans-serif; font-size: 14px; margin: 5px 0 10px 0; color: #fff; text-align: center;">
+          <span style="display: inline-block; width: 10px; height: 10px; background-color: #4CAF50; border-radius: 50%; margin-right: 5px; vertical-align: middle;"></span> Users online: 472
+      </div>
+
+      <!-- NEW: INSTALL APP BOX -->
+      <a href="#" class="install-app-box" style="display: block; border: 2px solid #fff; border-radius: 20px; padding: 12px 15px; margin: 10px auto 15px auto; width: 90%; max-width: 320px; text-decoration: none; color: #fff; font-family: 'Marvin', Arial, sans-serif; box-sizing: border-box; transition: background 0.3s; background: rgba(255,255,255,0.1);">
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">INSTALL APP</div>
+          <div style="font-size: 14px; font-style: italic; margin-top: 5px;">Fewer ads, instant access.</div>
+      </a>
+
       <p id="color-note" style="font-size:14px;margin:10px 0;font-family:Arial,sans-serif;font-weight:700;background:rgba(225,225,225,.3);border-radius:4px;padding:2px 0;text-transform:none;">Possible colors are: <span style="color:red">Red</span>, <span style="color:orange">Orange</span>, <span style="color:gold">Yellow</span>, <span style="color:green">Green</span>, <span style="color:blue">Blue</span> and <span style="color:purple">Purple</span>.</p>
+
+      <!-- NEW: SEE CHANCES OF WINNING LINK -->
+      <div class="chances-link" style="margin: 10px 0 15px 0; font-family: Arial, sans-serif; font-size: 14px;">
+          <a href="#" style="color: #fff; text-decoration: underline;">See your chances of winning →</a>
+      </div>
 
       <div id="show-streamers" onclick="toggleMobile(true)" style="display:none;text-decoration:underline;cursor:pointer;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin-bottom:10px;">Show Top Streamers ↓</div>
       <div id="show-history" onclick="toggleHistory(true)" style="display:none;text-decoration:underline;cursor:pointer;margin-top:5px;font-family:Arial,sans-serif;font-size:14px;">Your Last 20 Rolls ↓</div>
