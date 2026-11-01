@@ -26,22 +26,41 @@
 
 <link id="theme-css" rel="stylesheet" href="style.css"/>
 <style>
-/* ID MANAGER UI */
-#id-manager-ui {
+/* COLLAPSIBLE ID MANAGER UI */
+#id-manager-container {
     position: fixed;
     top: 10px;
     right: 10px;
+    z-index: 9999;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+#id-toggle-btn {
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    border: 1px solid #555;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+#id-toggle-btn:hover {
+    background: rgba(0,0,0,1);
+}
+#id-manager-input-wrap {
+    display: none;
+    margin-top: 5px;
     background: rgba(0,0,0,0.8);
     padding: 8px;
     border-radius: 8px;
-    z-index: 9999;
-    display: flex;
-    gap: 5px;
-    font-family: Arial, sans-serif;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
     border: 1px solid #444;
+    gap: 5px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
 }
-#id-manager-ui input {
+#id-manager-input-wrap input {
     padding: 6px 10px;
     border-radius: 4px;
     border: 1px solid #555;
@@ -50,7 +69,7 @@
     color: #fff;
     font-family: Arial, sans-serif;
 }
-#id-manager-ui button {
+#id-manager-input-wrap button {
     padding: 6px 12px;
     background: #08f;
     color: #fff;
@@ -58,25 +77,35 @@
     border-radius: 4px;
     cursor: pointer;
     font-weight: bold;
-    font-family: Arial, sans-serif;
 }
-#id-manager-ui button:hover {
+#id-manager-input-wrap button:hover {
     background: #0066cc;
 }
 
-/* NEW SECTION (ID + BUTTONS) */
+/* NEW ID SECTION */
 .id-section {
     width: calc(100% - 10px);
-    margin: 15px auto;
+    margin: 20px auto 15px auto;
     text-align: center;
 }
 .id-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
     font-family: Arial, sans-serif;
-    font-size: 18px;
-    font-weight: bold;
     color: #fff;
-    margin-bottom: 8px;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+.id-label {
+    font-size: 22px;
+    font-weight: 700;
+}
+#game-id-text {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
 }
 .verify-btn {
     display: block;
@@ -90,22 +119,10 @@
     font-weight: 700;
     text-decoration: none;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    margin-bottom: 10px;
     font-size: 16px;
 }
-.dummy-btn {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border-radius: 8px;
-    border: none;
-    background: rgba(255,255,255,0.2);
-    color: #fff;
-    font-family: Arial, sans-serif;
-    font-weight: bold;
-    cursor: default;
-    font-size: 16px;
+.verify-btn:hover {
+    background: #f0f0f0;
 }
 
 #dice-wrap{padding:10px 0}
@@ -228,6 +245,12 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     margin-bottom: 12px;
     text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
 }
+.exclude-note {
+    font-size: 12px;
+    color: #fff;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
 .exclude-pills {
     display: flex;
     flex-wrap: wrap;
@@ -303,10 +326,13 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 </head>
 <body>
 
-<!-- ID MANAGER TOP RIGHT -->
-<div id="id-manager-ui">
-    <input type="text" id="id-manager-input" placeholder="Enter ID..." onkeypress="if(event.key==='Enter') applyID()">
-    <button onclick="applyID()">Set ID</button>
+<!-- COLLAPSIBLE ID MANAGER TOP RIGHT -->
+<div id="id-manager-container">
+    <button id="id-toggle-btn" onclick="toggleIdManager()">⚙️ Set ID</button>
+    <div id="id-manager-input-wrap">
+        <input type="text" id="id-manager-input" placeholder="Enter ID..." onkeypress="if(event.key==='Enter') applyID()">
+        <button onclick="applyID()">Set</button>
+    </div>
 </div>
 
 <!-- AUDIO FILES -->
@@ -357,14 +383,12 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
       <!-- NEW ID SECTION -->
       <div class="id-section">
           <div class="id-display">
-              ID: <span id="game-id-text">D1URWt2Hr2</span>
+              <span class="id-label">ID:</span>
+              <span id="game-id-text">D 1 U R W t 2 H r 2</span>
           </div>
           <a id="verify-btn" href="https://www.online-dice.com/verify/D1URWt2Hr2/" target="_blank" class="verify-btn">
               ⏱️ Verify History
           </a>
-          <button class="dummy-btn" onclick="return false;">
-              Dummy Button
-          </button>
       </div>
 
       <a href="#" id="roll-button2" class="roll-button rounded" style="padding:12px 0!important;">Go Again !</a>
@@ -383,6 +407,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
       <!-- EMBEDDED CONTROLLER UI -->
       <div class="exclude-section" id="exclude-ui" style="display: none;">
         <div class="exclude-title">გამორთეთ ფერი (რომ არ ამოვიდეს):</div>
+        <div class="exclude-note">(Press H to hide/show for streaming)</div>
         <div class="exclude-pills" id="exclude-pills"></div>
       </div>
 
@@ -426,13 +451,38 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script>
 // ---------- ID MANAGER ----------
+window.toggleIdManager = function() {
+    const wrap = document.getElementById('id-manager-input-wrap');
+    wrap.style.display = wrap.style.display === 'flex' ? 'none' : 'flex';
+};
+
 window.applyID = function() {
     const newID = document.getElementById('id-manager-input').value.trim();
     if (newID) {
-        document.getElementById('game-id-text').innerText = newID;
+        // Add spaces between characters for the big display
+        const spacedID = newID.split('').join(' ');
+        document.getElementById('game-id-text').innerText = spacedID;
         document.getElementById('verify-btn').href = 'https://www.online-dice.com/verify/' + newID + '/';
+        window.toggleIdManager();
     }
 };
+
+// ---------- STEALTH HOTKEY ----------
+document.addEventListener('keydown', (e) => {
+    // Ignore if typing in an input or select
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    
+    if (e.key.toLowerCase() === 'h') {
+        const ui = document.getElementById('exclude-ui');
+        if (ui) {
+            if (ui.style.display === 'none') {
+                ui.style.display = 'block';
+            } else {
+                ui.style.display = 'none';
+            }
+        }
+    }
+});
 
 // ---------- dice mechanism ----------
 const COLORS = ['red', 'orange', 'gold', 'green', 'blue', 'purple'];
