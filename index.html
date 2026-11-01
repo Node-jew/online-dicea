@@ -26,6 +26,63 @@
 
 <link id="theme-css" rel="stylesheet" href="style.css"/>
 <style>
+/* FLOATING WALL EXCLUSIONS */
+.wall-exclusions {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 10000;
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border: 1px solid #444;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: Arial, sans-serif;
+}
+.wall-exclusions.top-right {
+    left: auto;
+    right: 20px;
+}
+.wall-exclusions .move-btn {
+    background: #444;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.wall-exclusions .move-btn:hover {
+    background: #666;
+}
+.exclude-pills-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.color-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    border: 3px solid #fff;
+    cursor: pointer;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    transition: opacity 0.2s, transform 0.1s;
+}
+.color-btn:hover {
+    transform: scale(1.1);
+}
+.color-btn.excluded {
+    opacity: 0.25;
+    border: 3px dashed #000;
+    filter: grayscale(1);
+}
+
 /* COLLAPSIBLE ID MANAGER UI */
 #id-manager-container {
     position: fixed;
@@ -92,20 +149,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 15px;
+    gap: 8px;
     margin-bottom: 15px;
     font-family: Arial, sans-serif;
     color: #fff;
     text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    white-space: nowrap;
 }
 .id-label {
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 700;
 }
 #game-id-text {
-    font-size: 32px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.1em;
 }
 .verify-btn {
     display: block;
@@ -162,7 +220,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .hist-dice{vertical-align:middle;margin:5px 2px;background:#fff!important;font-size:32px!important;width:32px!important;height:32px!important;border-radius:5px!important}
 .num-die{display:inline-block;background:#fff;color:#222;font-family:Arial,sans-serif;font-weight:700;text-align:center;border-radius:12px;width:100px;height:100px;line-height:100px;font-size:44px;margin:5px}
 
-/* THE COLOR BLOCK CSS - BULLETPROOFED */
+/* THE COLOR BLOCK CSS - NO NEON */
 .color-block {
     width: 22% !important;
     aspect-ratio: 1 / 1 !important;
@@ -171,7 +229,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     border: 8px solid #fff !important;
     position: relative !important;
     background-color: #e0e0e0;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 6px 6px 12px rgba(0,0,0,0.3), -4px -4px 10px rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 3px 3px 8px rgba(0,0,0,0.4) !important;
     transition: background-color 0.3s ease-in-out !important;
     animation: none;
     transform-style: preserve-3d;
@@ -191,7 +249,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     top: 50% !important;
     left: 50% !important;
     transform: translate(-50%, -50%) !important;
-    box-shadow: 0 0 15px #fff, 0 0 5px #fff !important;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3) !important;
 }
 .color-block.small-hist {
     width: 24px !important;
@@ -204,7 +262,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .color-block.small-hist .dot {
     width: 6px !important;
     height: 6px !important;
-    box-shadow: 0 0 5px #fff !important;
+    box-shadow: none !important;
 }
 
 /* FORCE 4 DICE INTO A SINGLE ROW & FIX SQUISHING */
@@ -230,63 +288,6 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     text-overflow: ellipsis !important;
     width: 32% !important;
     margin: 5px auto !important;
-}
-
-/* EXCLUSION PILLS CSS */
-.exclude-section {
-    margin: 15px auto;
-    max-width: 400px;
-    text-align: center;
-}
-.exclude-title {
-    color: #ff6b6b;
-    font-family: "Marvin", Arial, sans-serif;
-    font-size: 16px;
-    margin-bottom: 12px;
-    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
-}
-.exclude-note {
-    font-size: 12px;
-    color: #fff;
-    margin-bottom: 10px;
-    opacity: 0.8;
-}
-.exclude-pills {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-.color-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-family: "Marvin", Arial, sans-serif;
-    font-weight: bold;
-    font-size: 14px;
-    cursor: pointer;
-    color: #fff;
-    border: 2px solid rgba(255,255,255,0.3);
-    transition: all 0.2s ease;
-    text-shadow: 1px 1px 0 rgba(0,0,0,0.6);
-    user-select: none;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-}
-.color-pill:hover {
-    transform: scale(1.05);
-}
-.color-pill.excluded {
-    opacity: 0.4;
-    filter: grayscale(0.8);
-    border-color: #000;
-    transform: scale(0.95);
-}
-.color-pill .check {
-    margin-left: 8px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
 }
 
 /* SHAKE ANIMATION */
@@ -325,6 +326,12 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 </style>
 </head>
 <body>
+
+<!-- FLOATING WALL EXCLUSIONS -->
+<div id="wall-exclusions" class="wall-exclusions top-left">
+    <button class="move-btn" onclick="toggleWallSide()">⇄ Move</button>
+    <div id="exclude-pills" class="exclude-pills-vertical"></div>
+</div>
 
 <!-- COLLAPSIBLE ID MANAGER TOP RIGHT -->
 <div id="id-manager-container">
@@ -404,13 +411,6 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
       <p id="color-note" style="font-size:14px;margin:10px 0;font-family:Arial,sans-serif;font-weight:700;background:rgba(225,225,225,.3);border-radius:4px;padding:2px 0;text-transform:none;">Possible colors are: <span style="color:red">Red</span>, <span style="color:orange">Orange</span>, <span style="color:gold">Yellow</span>, <span style="color:green">Green</span>, <span style="color:blue">Blue</span> and <span style="color:purple">Purple</span>.</p>
 
-      <!-- EMBEDDED CONTROLLER UI -->
-      <div class="exclude-section" id="exclude-ui" style="display: none;">
-        <div class="exclude-title">გამორთეთ ფერი (რომ არ ამოვიდეს):</div>
-        <div class="exclude-note">(Press H to hide/show for streaming)</div>
-        <div class="exclude-pills" id="exclude-pills"></div>
-      </div>
-
       <div id="show-streamers" onclick="toggleMobile(true)" style="display:none;text-decoration:underline;cursor:pointer;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin-bottom:10px;">Show Top Streamers ↓</div>
       <div id="show-history" onclick="toggleHistory(true)" style="display:none;text-decoration:underline;cursor:pointer;margin-top:5px;font-family:Arial,sans-serif;font-size:14px;">Your Last 20 Rolls ↓</div>
 
@@ -459,7 +459,6 @@ window.toggleIdManager = function() {
 window.applyID = function() {
     const newID = document.getElementById('id-manager-input').value.trim();
     if (newID) {
-        // Add spaces between characters for the big display
         const spacedID = newID.split('').join(' ');
         document.getElementById('game-id-text').innerText = spacedID;
         document.getElementById('verify-btn').href = 'https://www.online-dice.com/verify/' + newID + '/';
@@ -467,22 +466,17 @@ window.applyID = function() {
     }
 };
 
-// ---------- STEALTH HOTKEY ----------
-document.addEventListener('keydown', (e) => {
-    // Ignore if typing in an input or select
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-    
-    if (e.key.toLowerCase() === 'h') {
-        const ui = document.getElementById('exclude-ui');
-        if (ui) {
-            if (ui.style.display === 'none') {
-                ui.style.display = 'block';
-            } else {
-                ui.style.display = 'none';
-            }
-        }
+// ---------- WALL EXCLUSIONS POSITION ----------
+window.toggleWallSide = function() {
+    const wall = document.getElementById('wall-exclusions');
+    if (wall.classList.contains('top-left')) {
+        wall.classList.remove('top-left');
+        wall.classList.add('top-right');
+    } else {
+        wall.classList.remove('top-right');
+        wall.classList.add('top-left');
     }
-});
+};
 
 // ---------- dice mechanism ----------
 const COLORS = ['red', 'orange', 'gold', 'green', 'blue', 'purple'];
@@ -770,21 +764,18 @@ setTimeout(() => { $('.loader').addClass('hide'); }, 500);
     // Expose functions globally for the UI
     window.renderExclusions = function() {
         const container = document.getElementById('exclude-pills');
-        const ui = document.getElementById('exclude-ui');
-        if (!container || !ui) return;
+        if (!container) return;
 
-        ui.style.display = 'block';
         container.innerHTML = '';
         const order = ['red', 'orange', 'gold', 'green', 'blue', 'purple'];
         
         order.forEach(color => {
             const isExcluded = window.localExcluded.includes(color);
-            const pill = document.createElement('div');
-            pill.className = 'color-pill' + (isExcluded ? ' excluded' : '');
-            pill.style.backgroundColor = HEX_COLORS[color];
-            pill.innerHTML = `${color.toUpperCase()} <span class="check">${isExcluded ? '❌' : '✅'}</span>`;
-            pill.onclick = () => window.toggleExclusion(color);
-            container.appendChild(pill);
+            const btn = document.createElement('div');
+            btn.className = 'color-btn' + (isExcluded ? ' excluded' : '');
+            btn.style.backgroundColor = HEX_COLORS[color];
+            btn.onclick = () => window.toggleExclusion(color);
+            container.appendChild(btn);
         });
     };
 
