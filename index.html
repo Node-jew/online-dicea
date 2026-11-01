@@ -49,10 +49,11 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
 /* THE COLOR BLOCK CSS - BULLETPROOFED */
 .color-block {
-    width: 90px !important;
-    height: 90px !important;
+    width: 23% !important;      /* Use percentage so it fits perfectly in a row */
+    aspect-ratio: 1 / 1 !important; /* Forces it to always be a perfect square */
+    height: auto !important;
     border-radius: 25px !important;
-    border: 10px solid #fff !important;
+    border: 8px solid #fff !important;
     position: relative !important;
     background-color: #e0e0e0;
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 6px 6px 12px rgba(0,0,0,0.3), -4px -4px 10px rgba(255, 255, 255, 0.8) !important;
@@ -61,11 +62,14 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     transform-style: preserve-3d;
     display: inline-block !important;
     vertical-align: middle !important;
-    margin: 5px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
 }
 .color-block .dot {
-    width: 18px !important;
-    height: 18px !important;
+    width: 22% !important; /* Percentage keeps the dot perfectly proportional */
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
     background-color: #fff !important;
     border-radius: 50% !important;
     position: absolute !important;
@@ -77,6 +81,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .color-block.small-hist {
     width: 24px !important;
     height: 24px !important;
+    aspect-ratio: 1/1 !important;
     border-radius: 6px !important;
     border: 2px solid #fff !important;
     margin: 2px !important;
@@ -87,14 +92,21 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     box-shadow: 0 0 5px #fff !important;
 }
 
-/* FORCE 4 DICE INTO A SINGLE ROW */
+/* FORCE 4 DICE INTO A SINGLE ROW & FIX SQUISHING */
 #dice-wrap {
     padding: 15px 0 !important;
     display: flex !important;
     flex-wrap: nowrap !important;
-    justify-content: center !important;
+    justify-content: space-between !important;
     align-items: center !important;
-    gap: 8px !important;
+    width: 100% !important;
+}
+
+/* FORCE FONTS ON DROPDOWNS */
+#num-select, #type-select, #theme-select {
+    font-family: "Marvin", Arial, sans-serif !important;
+    background: #fff !important;
+    color: #08f !important;
 }
 
 /* EXCLUSION PILLS CSS */
