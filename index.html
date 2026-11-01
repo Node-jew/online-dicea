@@ -49,7 +49,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
 /* THE COLOR BLOCK CSS - BULLETPROOFED */
 .color-block {
-    width: 23% !important;      /* Use percentage so it fits perfectly in a row */
+    width: 22% !important;      /* Use percentage so it fits perfectly in a row */
     aspect-ratio: 1 / 1 !important; /* Forces it to always be a perfect square */
     height: auto !important;
     border-radius: 25px !important;
@@ -102,11 +102,25 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     width: 100% !important;
 }
 
-/* FORCE FONTS ON DROPDOWNS */
+/* BULLETPROOF DROPDOWNS */
 #num-select, #type-select, #theme-select {
     font-family: "Marvin", Arial, sans-serif !important;
-    background: #fff !important;
+    font-size: 16px !important;
+    background-color: #fff !important;
     color: #08f !important;
+    border: 3px solid #08f !important;
+    border-radius: 6px !important;
+    padding: 6px 5px !important;
+    box-sizing: border-box !important;
+    height: 45px !important; /* Force a solid height */
+    line-height: 1.2 !important;
+    text-align: center !important;
+    appearance: auto !important; /* Let browser handle arrow */
+    -webkit-appearance: auto !important;
+    -moz-appearance: auto !important;
+    text-overflow: ellipsis;
+    width: 32% !important; /* Force width so text doesn't truncate */
+    margin: 5px auto !important;
 }
 
 /* EXCLUSION PILLS CSS */
@@ -223,11 +237,11 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
     <div id="dice-roll-box" class="card two-thirds inline-block padded more-rounded filled">
       <h3 id="sub-title2">Roll Color Dice</h3>
-      <select id="num-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);"></select><select id="type-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);">
+      <select id="num-select" class="rounded" autocomplete="off"></select><select id="type-select" class="rounded" autocomplete="off">
         <option value="d4">4-sided</option><option value="d6">6-sided</option><option value="d8">8-sided</option>
         <option value="d10">10-sided</option><option value="d12">12-sided</option><option value="d20">20-sided</option>
         <option value="color-dice" selected>Color Dice</option>
-      </select><select id="theme-select" class="rounded" autocomplete="off" style="width:calc(33.3% - 10px);">
+      </select><select id="theme-select" class="rounded" autocomplete="off">
         <option style="color:#aaa" value="blue" selected>Select Theme</option>
         <option style="color:#08f" value="blue">Blue</option><option style="color:#08f" value="sab-blue">Sab-Blue</option>
         <option style="color:#008000" value="green">Green</option><option style="color:#008000" value="sab-green">Sab-Green</option>
