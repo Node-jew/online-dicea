@@ -5,9 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Color Dice | Dice Simulator</title>
 <meta name="theme-color" content="#33aaff"/>
-<!-- LOCAL FONTS -->
-<link rel="preload" as="font" href="fonts/Marvin-webfont.woff2" type="font/woff2">
-<link rel="preload" as="font" href="fonts/dicefont.woff" type="font/woff">
+
+<!-- BULLETPROOF FONTS -->
+<style>
+@font-face {
+    font-family: "Marvin";
+    src: url("fonts/Marvin-webfont.woff2") format("woff2"),
+         url("fonts/Marvin-webfont.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "dicefont";
+    src: url("fonts/dicefont.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+</style>
+
 <link id="theme-css" rel="stylesheet" href="style.css"/>
 <style>
 #dice-wrap{padding:10px 0}
@@ -115,12 +131,11 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     height: 45px !important;
     line-height: 1.2 !important;
     text-align: center !important;
-    appearance: auto !important;
-    -webkit-appearance: auto !important;
-    -moz-appearance: auto !important;
-    text-overflow: ellipsis;
+    text-overflow: ellipsis !important;
     width: 32% !important;
     margin: 5px auto !important;
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
 }
 
 /* EXCLUSION PILLS CSS */
@@ -518,7 +533,6 @@ const R = [
   ['meliodasgbs','MeliodasGBS',1,0,0,'meliodasgbs2'],['oshaolin07','O SHAOLIN',1]];
 const badge = '<svg class="badge"><use href="#vb"/></svg>';
 function streamer([h, n, v, live, hl, f], mob) {
-  // FIXED: Uses local images/streamers/ path
   const img = `images/streamers/${f || h.replace(/\./g, '_')}.jpeg`, sz = mob ? 32 : 47;
   return `<a target="_blank" rel="noopener" href="https://www.tiktok.com/@${h}${live ? '/live' : ''}" class="streamer${live ? ' live' : ''}${hl ? ' highlight' : ''}">
     <div class="streamer-avatar"><img src="${img}" width="${sz}" height="${sz}"${live ? ' class="live"' : ''}>${live ? '<div class="live-indicator">Live</div>' : ''}</div>
