@@ -49,8 +49,8 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
 /* THE COLOR BLOCK CSS - BULLETPROOFED */
 .color-block {
-    width: 22% !important;      /* Use percentage so it fits perfectly in a row */
-    aspect-ratio: 1 / 1 !important; /* Forces it to always be a perfect square */
+    width: 22% !important;
+    aspect-ratio: 1 / 1 !important;
     height: auto !important;
     border-radius: 25px !important;
     border: 8px solid #fff !important;
@@ -67,7 +67,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     flex-shrink: 0 !important;
 }
 .color-block .dot {
-    width: 22% !important; /* Percentage keeps the dot perfectly proportional */
+    width: 22% !important;
     aspect-ratio: 1 / 1 !important;
     height: auto !important;
     background-color: #fff !important;
@@ -112,14 +112,14 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
     border-radius: 6px !important;
     padding: 6px 5px !important;
     box-sizing: border-box !important;
-    height: 45px !important; /* Force a solid height */
+    height: 45px !important;
     line-height: 1.2 !important;
     text-align: center !important;
-    appearance: auto !important; /* Let browser handle arrow */
+    appearance: auto !important;
     -webkit-appearance: auto !important;
     -moz-appearance: auto !important;
     text-overflow: ellipsis;
-    width: 32% !important; /* Force width so text doesn't truncate */
+    width: 32% !important;
     margin: 5px auto !important;
 }
 
@@ -518,7 +518,8 @@ const R = [
   ['meliodasgbs','MeliodasGBS',1,0,0,'meliodasgbs2'],['oshaolin07','O SHAOLIN',1]];
 const badge = '<svg class="badge"><use href="#vb"/></svg>';
 function streamer([h, n, v, live, hl, f], mob) {
-  const img = `https://www.online-dice.com/images/streamers/${f || h.replace(/\./g, '_')}.jpeg`, sz = mob ? 32 : 47;
+  // FIXED: Uses local images/streamers/ path
+  const img = `images/streamers/${f || h.replace(/\./g, '_')}.jpeg`, sz = mob ? 32 : 47;
   return `<a target="_blank" rel="noopener" href="https://www.tiktok.com/@${h}${live ? '/live' : ''}" class="streamer${live ? ' live' : ''}${hl ? ' highlight' : ''}">
     <div class="streamer-avatar"><img src="${img}" width="${sz}" height="${sz}"${live ? ' class="live"' : ''}>${live ? '<div class="live-indicator">Live</div>' : ''}</div>
     <div class="streamer-nickname"><span style="vertical-align:middle;">${n}</span>${v ? badge : ''}<span class="streamer-handle"${mob ? ' style="display:inline-block;vertical-align:middle;margin-left:5px"' : ''}>@${h}</span></div></a>`;
