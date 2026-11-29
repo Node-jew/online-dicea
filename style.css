@@ -1404,7 +1404,7 @@ code {
 .color-block {
     width: 68px !important;      /* Shrunk slightly so 4 fit perfectly */
     height: 68px !important;
-    border-radius: 16px !important;
+    border-radius: 15% !important;
     border: 6px solid #fff !important;
     position: relative !important;
     background-color: #e0e0e0;
