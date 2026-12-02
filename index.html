@@ -915,7 +915,7 @@ window.REFERENCE_COMMUNITY = {"widgets": {"streamer-widget-left": [{"name": "rik
     }
     document.getElementById('online-number').textContent = data.usersOnline.toLocaleString();
     const source = document.getElementById('community-source');
-    source.textContent = stale ? 'on Online-Dice · reference snapshot' : 'on Online-Dice · updated ' + new Date(data.fetchedAt).toLocaleTimeString();
+    source.textContent = stale ?  : 'on Online-Dice · updated ' + new Date(data.fetchedAt).toLocaleTimeString();
     source.title = 'Source: ' + data.source + (stale ? '\nLive feed unavailable; saved reference values shown.' : '');
     document.getElementById('user-count').title = source.title;
     latest = data;
