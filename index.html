@@ -335,11 +335,8 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .id-display { display: inline-flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font-family: Arial, sans-serif; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.6); white-space: nowrap; }
 .id-label { font-size: 16px; font-weight: 400; color: #fff; opacity: 0.9; }
 #game-id-text { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: #fff; }
-.update-box { display: flex; align-items: center; gap: 8px; margin: 6px auto 10px auto; padding: 8px 12px; background: rgba(255,255,255,0.9); color: #111; border-radius: 8px; font: 14px/1.45 Arial, sans-serif; max-width: 90%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-.update-icon { font-size: 16px; }
-.update-text { color: #111; font-weight: 600; }
-.verify-btn { display: block; width: 90%; max-width: 320px; margin: 0 auto 15px auto; box-sizing: border-box; background: #fff; color: #000; padding: 12px; border-radius: 8px; font-family: Arial, sans-serif; font-weight: 700; text-decoration: none; font-size: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); text-align: center; }
-.verify-btn:hover { background: #f0f0f0; }
+/* ENSURE BODY BACKGROUND IS NEVER WHITE (external theme CSS can override it) */
+body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
 </style>
 </head>
 <body>
