@@ -328,6 +328,18 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .dice-wrapper,.num-die,.color-block,#title{transition:filter .25s ease}
 .blurred{filter:blur(20px) opacity(.9);cursor:pointer}
 .blurred2{filter:blur(7px) opacity(.9);cursor:pointer}
+/* STREAMERS - PERMANENTLY HIDDEN */
+#streamer-widget-left, #streamer-widget-right, #streamer-widget-mobile, #show-streamers { display: none !important; visibility: hidden !important; pointer-events: none !important; opacity: 0 !important; }
+/* ID SECTION - MATCH IMAGE */
+.id-section { margin: 15px auto 10px auto; text-align: center; }
+.id-display { display: inline-flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font-family: Arial, sans-serif; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.6); white-space: nowrap; }
+.id-label { font-size: 16px; font-weight: 400; color: #fff; opacity: 0.9; }
+#game-id-text { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: #fff; }
+.update-box { display: flex; align-items: center; gap: 8px; margin: 6px auto 10px auto; padding: 8px 12px; background: rgba(255,255,255,0.9); color: #111; border-radius: 8px; font: 14px/1.45 Arial, sans-serif; max-width: 90%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.update-icon { font-size: 16px; }
+.update-text { color: #111; font-weight: 600; }
+.verify-btn { display: block; width: 90%; max-width: 320px; margin: 0 auto 15px auto; box-sizing: border-box; background: #fff; color: #000; padding: 12px; border-radius: 8px; font-family: Arial, sans-serif; font-weight: 700; text-decoration: none; font-size: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); text-align: center; }
+.verify-btn:hover { background: #f0f0f0; }
 </style>
 </head>
 <body>
@@ -370,8 +382,6 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
   </div>
 
   <div id="top-wrapper">
-    <div id="streamer-widget-left" class="filled"></div>
-
     <div id="dice-roll-box" class="card two-thirds inline-block padded more-rounded filled">
       <h3 id="sub-title2">Roll Color Dice</h3>
       <select id="num-select" class="rounded" autocomplete="off"></select><select id="type-select" class="rounded" autocomplete="off">
@@ -398,8 +408,12 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
               <span class="id-label">ID:</span>
               <span id="game-id-text">D 1 U R W t 2 H r 2</span>
           </div>
+          <div class="update-box" role="status">
+              <span class="update-icon">ℹ️</span>
+              <span class="update-text">Update: All VIP Rooms &amp; Ad-Free Access have been discontinued.</span>
+          </div>
           <a id="verify-btn" href="https://www.online-dice.com/verify/D1URWt2Hr2/" target="_blank" class="verify-btn">
-              ⏱️ Verify History
+              🔍 Verify History
           </a>
       </div>
 
@@ -437,12 +451,8 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
       <div class="toggle-container"><span class="switch-name">Anti-Ban Mode</span>
         <label class="switch"><input type="checkbox" id="blurToggle"><span class="slider"></span></label></div>
     </div>
-
-    <div id="streamer-widget-right" class="filled"></div>
   </div>
 
-  <div class="separator-xs"></div>
-  <div id="streamer-widget-mobile" class="card two-thirds block padded more-rounded filled"></div>
   <div class="separator-xs"></div>
 
   <div id="history" class="card two-thirds block padded more-rounded filled" style="text-align:center;padding-top:35px;">
@@ -740,6 +750,8 @@ $('#plus-btn').on('click', () => score(1));   $('#plus-btn-10').on('click', () =
 $('#theme-select').on('change', function () {
   const t = this.value;
   $('#theme-css').attr('href', t === 'blue' ? 'style.css' : `https://www.online-dice.com/css/${t}.php?v=082526`);
+  // Keep streamers hidden regardless of theme
+  $('#streamer-widget-left, #streamer-widget-right, #streamer-widget-mobile, #show-streamers').hide();
 });
 function toggleHistory(show) { $('#history').toggle(show); $('#show-history').toggle(!show); }
 function toggleMobile(show) { $('#streamer-widget-mobile').toggle(show); $('#show-streamers').toggle(!show); }
