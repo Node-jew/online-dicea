@@ -715,19 +715,25 @@ $(document).on('mouseover touchstart', '.blurred', function () { if (blurOn) $(t
 $(document).on('mouseleave touchend touchcancel', '#dice-wrap .color-block,#dice-wrap .num-die', function () { if (blurOn) $(this).addClass('blurred'); });
 
 // ---------- initial start ----------
-$('#lt').css('visibility','visible').text(titles[rnd(titles.length)]);
-if (history.length) {
-  lastRoll = history[0];
-  $num.val(lastRoll.r.length);
-  $type.val(lastRoll.t);
-  $('#streak').text(streak + ' 🎲');
-} else {
-  lastRoll = rollOnce();
-  recordRoll(lastRoll);
+try {
+  $('#lt').css('visibility','visible').text(titles[rnd(titles.length)]);
+  if (history.length) {
+    lastRoll = history[0];
+    $num.val(lastRoll.r.length);
+    $type.val(lastRoll.t);
+    $('#streak').text(streak + ' 🎲');
+  } else {
+    lastRoll = rollOnce();
+    recordRoll(lastRoll);
+  }
+  render(); renderHistory();
+  toggleHistory(true); toggleMobile(true);
+} catch (e) {
+  console.log('Dice init error:', e);
+} finally {
+  // Always hide the loader so the page is never stuck on rolling dice
+  setTimeout(() => { $('.loader').addClass('hide'); }, 500);
 }
-render(); renderHistory();
-toggleHistory(true); toggleMobile(true);
-setTimeout(() => { $('.loader').addClass('hide'); }, 500);
 </script>
 
 <!-- ============================================================ -->
