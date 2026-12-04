@@ -1441,3 +1441,7 @@ code {
     height: 6px !important;
     box-shadow: none !important;
 }
+
+/* Hide Top Streamers and display the service update */
+#streamer-widget-left, #streamer-widget-right, #streamer-widget-mobile, #show-streamers { display: none !important; }
+#dice-roll-box::before { content: ' Update: All VIP Rooms & Ad-Free Access have been discontinued.'; display: block; color: #000; font: 700 16px/1.6 Arial, sans-serif; }
