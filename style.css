@@ -1442,6 +1442,19 @@ code {
     box-shadow: none !important;
 }
 
-/* Hide Top Streamers and display the service update */
-#streamer-widget-left, #streamer-widget-right, #streamer-widget-mobile, #show-streamers { display: none !important; }
-#dice-roll-box::before { content: ' Update: All VIP Rooms & Ad-Free Access have been discontinued.'; display: block; color: #000; font: 700 16px/1.6 Arial, sans-serif; }
+/* Hide all streamer widgets */
+#streamer-widget-left, #streamer-widget-right,
+#streamer-widget-mobile, #show-streamers { display: none !important; }
+
+/* Notice — matches the other pill notices on the page */
+.service-update {
+    display: inline-block;
+    margin: 0 auto 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(225,225,225,.3);
+    color: #fff;
+    font: 700 14px/1.45 Arial, sans-serif;
+    text-align: center;
+    text-shadow: 1px 1px 3px rgba(0,0,0,.45);
+}
