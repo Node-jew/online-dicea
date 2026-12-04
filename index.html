@@ -404,17 +404,20 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
       <!-- NEW ID SECTION -->
       <div class="id-section">
-          <div class="id-display">
-              <span class="id-label">ID:</span>
-              <span id="game-id-text">D 1 U R W t 2 H r 2</span>
-          </div>
-          <div class="update-box" role="status">
-              <span class="update-icon">ℹ️</span>
-              <span class="update-text">Update: All VIP Rooms &amp; Ad-Free Access have been discontinued.</span>
-          </div>
-          <a id="verify-btn" href="https://www.online-dice.com/verify/D1URWt2Hr2/" target="_blank" class="verify-btn">
-              ⏱️ Verify History
-          </a>
+          <p style="font-family: Arial,sans-serif;font-size:14px;width: calc(100% - 10px);box-sizing: border-box;margin: 15px auto 0;display: block;color: #fff;font-weight: 400;border-radius: 4px;background: none;padding: 0;">ID: <span id="game-id-text" style="display:inline;font-size:24px;font-weight:700;letter-spacing:clamp(0.07em,0.07em + 0.1vw, 0.15em);color: #fff;background: none;padding: 0;border-radius: 0;margin: 0;text-decoration:none;">D 1 U R W t 2 H r 2</span></p>
+          <p id="infomsg" style="color: black;font-size: 16px;line-height: 1.6em;margin: 10px auto 0;max-width: 90%;">ℹ️ Update: All VIP Rooms &amp; Ad-Free Access have been discontinued.</p>
+          <p id="infomsg-verify" style="color: blue;font-size: 18px;line-height: 1.6em;margin: 10px auto 0;">⏱️ <a id="verify-btn" target="_blank" href="https://www.online-dice.com/verify/D1URWt2Hr2/" style="color: blue;text-decoration: underline;">Verify History</a></p>
+          <script>
+          const gameidcodetext = document.getElementById("game-id-text");
+          function update() {
+            const dpr = window.devicePixelRatio || 1;
+            const fs = Math.min(Math.max(20 / dpr, 24), 36);
+            gameidcodetext.style.fontSize = `${fs}px`;
+          }
+          update();
+          window.addEventListener("resize", update);
+          window.visualViewport?.addEventListener("resize", update);
+          </script>
       </div>
 
       <a href="#" id="roll-button2" class="roll-button rounded" style="padding:12px 0!important;">Go Again !</a>
