@@ -1442,9 +1442,22 @@ code {
     box-shadow: none !important;
 }
 
-/* Hide all streamer widgets */
-#streamer-widget-left, #streamer-widget-right,
+/* Hide mobile streamer widgets only */
 #streamer-widget-mobile, #show-streamers { display: none !important; }
+
+/* GET LISTED button inside sponsor panels */
+a.streamer.get-listed {
+    margin-top: 12px;
+    padding: 10px 3px;
+    border: 2px dashed rgba(255,255,255,0.4);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+}
+a.streamer.get-listed:hover {
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.7);
+}
 
 /* Notice — matches the other pill notices on the page */
 .service-update {
