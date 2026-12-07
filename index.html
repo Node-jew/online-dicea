@@ -976,7 +976,10 @@ window.REFERENCE_COMMUNITY = {"widgets": {"streamer-widget-left": [{"name": "rik
     document.getElementById('user-count').title = source.title;
     latest = data;
   }
-  apply(reference, true);
+// Apply reference community data is disabled — custom sponsor panels defined in HTML stay intact
+  // apply(reference, true);
+  // Keep online count live
+  document.getElementById('online-number').textContent = (window.REFERENCE_COMMUNITY?.usersOnline || 698).toLocaleString();
 })();
 
 </script>
