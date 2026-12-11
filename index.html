@@ -397,6 +397,10 @@ body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
             <div class="streamer-avatar"><img src="images/streamers/oshaolin07.jpeg" width="47" height="47"></div>
             <div class="streamer-nickname"><span style="vertical-align:middle;">shaolin</span><svg class="badge" viewBox="0 0 24 24" fill="#fff"><path d="M22 11c0-4.971-4.029-9-9-9s-9 4.029-9 9 4.029 9 9 9 9-4.029 9-9m-9 10c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2z"/></svg><span class="streamer-handle">@shaolin.dices</span></div>
         </a>
+        <a target="_blank" href="https://www.tiktok.com/@yoqielwrlds" class="streamer">
+            <div class="streamer-avatar"><img src="images/streamers/cyoqielwrlds.jpeg" width="47" height="47"></div>
+            <div class="streamer-nickname"><span style="vertical-align:middle;">yoqielwrlds</span><svg class="badge" viewBox="0 0 24 24" fill="#fff"><path d="M22 11c0-4.971-4.029-9-9-9s-9 4.029-9 9 4.029 9 9 9 9-4.029 9-9m-9 10c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2z"/></svg><span class="streamer-handle">@yoqielwrlds</span></div>
+        </a>
     </div>
     <div id="dice-roll-box" class="card two-thirds inline-block padded more-rounded filled">
       <h3 id="sub-title2">Roll Color Dice</h3>
@@ -491,6 +495,10 @@ body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
         <a target="_blank" href="https://www.twitch.tv/xnszn" class="streamer">
             <div class="streamer-avatar"><img src="images/streamers/twitch_xnszn.jpeg" width="50" height="50"></div>
             <div class="streamer-nickname"><span style="vertical-align:middle;">xnszn</span><svg class="badge" viewBox="0 0 24 24" fill="#fff"><path d="M22 11c0-4.971-4.029-9-9-9s-9 4.029-9 9 4.029 9 9 9 9-4.029 9-9m-9 10c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2z"/></svg><span class="streamer-handle">@twitch.xnszn</span></div>
+        </a>
+        <a target="_blank" href="https://www.tiktok.com/@yoqielwrlds" class="streamer">
+            <div class="streamer-avatar"><img src="images/streamers/cyoqielwrlds.jpeg" width="50" height="50"></div>
+            <div class="streamer-nickname"><span style="vertical-align:middle;">yoqielwrlds</span><svg class="badge" viewBox="0 0 24 24" fill="#fff"><path d="M22 11c0-4.971-4.029-9-9-9s-9 4.029-9 9 4.029 9 9 9 9-4.029 9-9m-9 10c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2z"/></svg><span class="streamer-handle">@yoqielwrlds</span></div>
         </a>
     </div>
   </div>
@@ -994,6 +1002,49 @@ window.REFERENCE_COMMUNITY = {"widgets": {"streamer-widget-left": [{"name": "rik
   document.getElementById('online-number').textContent = (window.REFERENCE_COMMUNITY?.usersOnline || 698).toLocaleString();
 })();
 
+</script>
+<script>
+// Auto-sync side sponsors from online-dice.com so they always match
+// (including live status) without manual updates.
+async function syncSideSponsors() {
+  const url = 'https://www.online-dice.com/roll-color-dice/4/';
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('direct fetch blocked');
+    const html = await res.text();
+    applySponsorHtml(html);
+    console.log('Side sponsors synced from online-dice.com');
+    return;
+  } catch (e) {
+    // Direct CORS blocked — try public CORS proxy
+    try {
+      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+      const res = await fetch(proxy);
+      if (!res.ok) throw new Error('proxy failed');
+      const html = await res.text();
+      applySponsorHtml(html);
+      console.log('Side sponsors synced via proxy');
+      return;
+    } catch (e2) {
+      console.log('Side sponsor sync failed — showing hardcoded sponsors.');
+    }
+  }
+}
+
+function applySponsorHtml(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  const left = doc.getElementById('streamer-widget-left');
+  const right = doc.getElementById('streamer-widget-right');
+  const ourLeft = document.getElementById('streamer-widget-left');
+  const ourRight = document.getElementById('streamer-widget-right');
+  if (left && ourLeft) ourLeft.innerHTML = left.innerHTML;
+  if (right && ourRight) ourRight.innerHTML = right.innerHTML;
+}
+
+syncSideSponsors();
+// Re-sync every 5 minutes so live status stays current
+setInterval(syncSideSponsors, 5 * 60 * 1000);
 </script>
 </body>
 </html>
