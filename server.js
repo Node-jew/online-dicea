@@ -7,7 +7,9 @@ app.use(express.json());
 
 // Add valid keys here — never exposed to the browser
 const VALID_KEYS = new Set([
-  'DICE-2026-UNLOCK',
+  'mamukavarbozo',
+  'kutuylapia',
+  'nanetavarbiwo',
   // 'ANOTHER-KEY-HERE',
 ]);
 
