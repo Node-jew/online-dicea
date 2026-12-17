@@ -1191,77 +1191,93 @@ syncFromOnlineDice();
 setInterval(syncFromOnlineDice, 5 * 60 * 1000);
 </script>
 <script>
-// ---------- KEY SYSTEM ----------
+// ---------- KEY SYSTEM (SERVER-VALIDATED) ----------
 window.keyValidated = false;
-const VALID_KEY = 'DICE-2026-UNLOCK'; // Change this to your desired key
+const KEY_API_URL = 'https://YOUR-RENDER-SERVICE.onrender.com/validate-key'; // <-- Replace with your Render URL
 
-function validateKey(key) {
-    return key === VALID_KEY;
+async function validateKey(key) {
+  try {
+    const res = await fetch(KEY_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key }),
+    });
+    const data = await res.json();
+    return data.valid === true;
+  } catch (e) {
+    console.log('[Key] API unreachable:', e);
+    return false;
+  }
+}
+
+async function attemptKey() {
+  const key = document.getElementById('key-input').value.trim();
+  if (!key) return;
+
+  const btn = document.getElementById('key-btn');
+  const err = document.getElementById('key-error');
+  const original = btn.textContent;
+
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+
+  const ok = await validateKey(key);
+
+  btn.disabled = false;
+  btn.textContent = original;
+
+  if (ok) {
+    unlockPage();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('key-input').value = '';
+    setTimeout(() => { err.style.display = 'none'; }, 3000);
+  }
 }
 
 function unlockPage() {
-    window.keyValidated = true;
-    try { localStorage.setItem('dice_key_valid', '1'); } catch (e) {}
-    const overlay = document.getElementById('key-overlay');
-    if (overlay) overlay.style.display = 'none';
-    console.log('[Key] Access granted.');
+  window.keyValidated = true;
+  try { localStorage.setItem('dice_key_valid', '1'); } catch (e) {}
+  const overlay = document.getElementById('key-overlay');
+  if (overlay) overlay.style.display = 'none';
+  console.log('[Key] Access granted.');
 }
 
 function showKeyModal() {
-    const overlay = document.getElementById('key-overlay');
-    if (overlay) overlay.style.display = 'flex';
+  const overlay = document.getElementById('key-overlay');
+  if (overlay) overlay.style.display = 'flex';
 }
 
-document.getElementById('key-btn').addEventListener('click', function () {
-    const key = document.getElementById('key-input').value.trim();
-    if (validateKey(key)) {
-        unlockPage();
-    } else {
-        const err = document.getElementById('key-error');
-        err.style.display = 'block';
-        document.getElementById('key-input').value = '';
-        setTimeout(() => { err.style.display = 'none'; }, 3000);
-    }
-});
+document.getElementById('key-btn').addEventListener('click', attemptKey);
 
 document.getElementById('key-input').addEventListener('keypress', function (e) {
-    if (e.key === 'Enter') {
-        const key = this.value.trim();
-        if (validateKey(key)) {
-            unlockPage();
-        } else {
-            const err = document.getElementById('key-error');
-            err.style.display = 'block';
-            this.value = '';
-            setTimeout(() => { err.style.display = 'none'; }, 3000);
-        }
-    }
+  if (e.key === 'Enter') attemptKey();
 });
 
 // Block roll buttons unless key validated
 $(document).on('click', '#roll-button,#roll-button2', function (e) {
-    if (!window.keyValidated) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        showKeyModal();
-    }
+  if (!window.keyValidated) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    showKeyModal();
+  }
 });
 
 // Block theme changes unless key validated
 $('#theme-select').on('change', function () {
-    if (!window.keyValidated) {
-        showKeyModal();
-        this.value = '';
-        return;
-    }
+  if (!window.keyValidated) {
+    showKeyModal();
+    this.value = '';
+    return;
+  }
 });
 
 // Remember validated key across refreshes
 try {
-    if (localStorage.getItem('dice_key_valid') === '1') {
-        window.keyValidated = true;
-        document.getElementById('key-overlay').style.display = 'none';
-    }
+  if (localStorage.getItem('dice_key_valid') === '1') {
+    window.keyValidated = true;
+    document.getElementById('key-overlay').style.display = 'none';
+  }
 } catch (e) {}
 </script>
 </body>
