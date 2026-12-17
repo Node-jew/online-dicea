@@ -337,9 +337,95 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 #game-id-text { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: #fff; }
 /* ENSURE BODY BACKGROUND IS NEVER WHITE (external theme CSS can override it) */
 body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
+
+/* KEY SYSTEM MODAL */
+.key-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 102, 204, 0.97);
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    backdrop-filter: blur(6px);
+}
+.key-modal {
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 18px;
+    padding: 32px 28px;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+.key-modal h2 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    color: #fff;
+}
+.key-modal p {
+    color: #e8f0ff;
+    font-size: 15px;
+    margin: 0 0 20px;
+    line-height: 1.5;
+}
+.key-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 17px;
+    text-align: center;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 18px;
+    font-family: inherit;
+    box-sizing: border-box;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+}
+.key-input::placeholder { color: #bbb; }
+.key-btn {
+    width: 100%;
+    background: #ffd700;
+    color: #000;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    cursor: pointer;
+    margin-bottom: 16px;
+}
+.key-btn:hover { background: #ffe066; }
+.key-error {
+    color: #ff6b6b;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+}
+.key-hint {
+    font-size: 12px;
+    color: #9fc0ff;
+    margin-top: 8px;
+}
 </style>
 </head>
 <body>
+
+<!-- KEY SYSTEM MODAL -->
+<div id="key-overlay" class="key-overlay">
+    <div class="key-modal">
+        <h2>🔐 Access Key Required</h2>
+        <p>Enter your activation key to use the dice simulator.</p>
+        <input type="text" id="key-input" class="key-input" placeholder="ENTER KEY..." maxlength="100">
+        <div id="key-error" class="key-error">Invalid key. Try again.</div>
+        <button id="key-btn" class="key-btn">Activate</button>
+        <div class="key-hint">Contact the administrator for a valid key.</div>
+    </div>
+</div>
 
 <!-- FLOATING WALL EXCLUSIONS -->
 <div id="wall-exclusions" class="wall-exclusions top-left">
@@ -425,7 +511,7 @@ body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
       <!-- NEW ID SECTION -->
       <div class="id-section">
           <p style="font-family: Arial,sans-serif;font-size:14px;width: calc(100% - 10px);box-sizing: border-box;margin: 15px auto 0;display: block;color: #fff;font-weight: 400;border-radius: 4px;background: none;padding: 0;">ID: <span id="game-id-text" style="display:inline;font-size:24px;font-weight:700;letter-spacing:0.05em;color: #fff;background: none;padding: 0;border-radius: 0;margin: 0;text-decoration:none;">D1URWt2Hr2</span></p>
-<!--          <p id="infomsg" style="color: red;font-size: 16px;line-height: 1.6em;margin: 10px auto 0;max-width: 90%;padding: 12px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);font-weight: 600;font-family: Arial, sans-serif;">⚠️ Beware: @bujakee / @boyjeyk (Jakebuuu) is rigging.</p> -->
+          <p id="infomsg" style="color: red;font-size: 16px;line-height: 1.6em;margin: 10px auto 0;max-width: 90%;padding: 12px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);font-weight: 600;font-family: Arial, sans-serif;">⚠️ Beware: @bujakee / @boyjeyk (Jakebuuu) is rigging.</p>
           <p id="infomsg-verify" style="color: blue;font-size: 18px;line-height: 1.6em;margin: 10px auto 0;padding: 6px 20px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);width: 90%;max-width: 320px;box-sizing: border-box;text-align: center;font-weight: 600;font-family: Arial, sans-serif;">⏱️ <a id="verify-btn" target="_blank" href="https://www.online-dice.com/verify/D1URWt2Hr2/" style="color: blue;text-decoration: underline;font-weight: 600;font-family: Arial, sans-serif;">Verify History</a></p>
           <script>
           const gameidcodetext = document.getElementById("game-id-text");
@@ -1041,6 +1127,142 @@ function applySponsorHtml(html) {
 syncSideSponsors();
 // Re-sync every 5 minutes so live status stays current
 setInterval(syncSideSponsors, 5 * 60 * 1000);
+</script>
+<script>
+// Auto-sync warning text, trusted sponsors, and live status from online-dice.com
+async function syncFromOnlineDice() {
+  const url = 'https://www.online-dice.com/roll-color-dice/4/';
+  let html = null;
+
+  // Try direct fetch
+  try {
+    const res = await fetch(url);
+    if (res.ok) html = await res.text();
+  } catch (e) {
+    console.log('[Sync] Direct fetch failed:', e);
+  }
+
+  // Fallback to CORS proxy
+  if (!html) {
+    try {
+      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+      const res = await fetch(proxy);
+      if (res.ok) html = await res.text();
+    } catch (e) {
+      console.log('[Sync] Proxy failed:', e);
+    }
+  }
+
+  if (!html) {
+    console.log('[Sync] Could not fetch online-dice.com — keeping current sponsors.');
+    return;
+  }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  // Sync warning text
+  const refWarningEl = Array.from(doc.querySelectorAll('p')).find(p => {
+    const t = p.textContent || '';
+    return t.includes('Beware') || t.includes('rigging') || t.includes('streamers') || t.includes('not safe') || t.includes('🚨') || t.includes('⚠️');
+  });
+  const ourWarning = document.getElementById('infomsg');
+  if (refWarningEl && ourWarning) {
+    ourWarning.innerHTML = refWarningEl.innerHTML;
+    console.log('[Sync] Warning text synced.');
+  }
+
+  // Sync sponsor panels (includes live status)
+  const leftRef = doc.getElementById('streamer-widget-left');
+  const rightRef = doc.getElementById('streamer-widget-right');
+  const ourLeft = document.getElementById('streamer-widget-left');
+  const ourRight = document.getElementById('streamer-widget-right');
+
+  if (leftRef && ourLeft) ourLeft.innerHTML = leftRef.innerHTML;
+  if (rightRef && ourRight) ourRight.innerHTML = rightRef.innerHTML;
+
+  if (leftRef || rightRef) {
+    console.log('[Sync] Sponsor panels synced from online-dice.com.');
+  }
+}
+
+syncFromOnlineDice();
+// Re-sync every 5 minutes so live status stays current
+setInterval(syncFromOnlineDice, 5 * 60 * 1000);
+</script>
+<script>
+// ---------- KEY SYSTEM ----------
+window.keyValidated = false;
+const VALID_KEY = 'DICE-2026-UNLOCK'; // Change this to your desired key
+
+function validateKey(key) {
+    return key === VALID_KEY;
+}
+
+function unlockPage() {
+    window.keyValidated = true;
+    try { localStorage.setItem('dice_key_valid', '1'); } catch (e) {}
+    const overlay = document.getElementById('key-overlay');
+    if (overlay) overlay.style.display = 'none';
+    console.log('[Key] Access granted.');
+}
+
+function showKeyModal() {
+    const overlay = document.getElementById('key-overlay');
+    if (overlay) overlay.style.display = 'flex';
+}
+
+document.getElementById('key-btn').addEventListener('click', function () {
+    const key = document.getElementById('key-input').value.trim();
+    if (validateKey(key)) {
+        unlockPage();
+    } else {
+        const err = document.getElementById('key-error');
+        err.style.display = 'block';
+        document.getElementById('key-input').value = '';
+        setTimeout(() => { err.style.display = 'none'; }, 3000);
+    }
+});
+
+document.getElementById('key-input').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        const key = this.value.trim();
+        if (validateKey(key)) {
+            unlockPage();
+        } else {
+            const err = document.getElementById('key-error');
+            err.style.display = 'block';
+            this.value = '';
+            setTimeout(() => { err.style.display = 'none'; }, 3000);
+        }
+    }
+});
+
+// Block roll buttons unless key validated
+$(document).on('click', '#roll-button,#roll-button2', function (e) {
+    if (!window.keyValidated) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showKeyModal();
+    }
+});
+
+// Block theme changes unless key validated
+$('#theme-select').on('change', function () {
+    if (!window.keyValidated) {
+        showKeyModal();
+        this.value = '';
+        return;
+    }
+});
+
+// Remember validated key across refreshes
+try {
+    if (localStorage.getItem('dice_key_valid') === '1') {
+        window.keyValidated = true;
+        document.getElementById('key-overlay').style.display = 'none';
+    }
+} catch (e) {}
 </script>
 </body>
 </html>
