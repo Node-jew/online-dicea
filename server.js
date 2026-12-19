@@ -167,9 +167,9 @@ async function fetchSponsors(debug = false) {
     debug: debug ? { leftCount: left.length, rightCount: right.length } : undefined
   };
 
-  const cache = debug ? sponsorsDebugCache : sponsorsCache;
-  cache.data = data;
-  cache.expires = now + 60000; // 60s cache
+  const targetCache = debug ? sponsorsDebugCache : sponsorsCache;
+  targetCache.data = data;
+  targetCache.expires = now + 60000; // 60s cache
   return data;
 }
 
