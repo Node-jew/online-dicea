@@ -33,10 +33,12 @@ app.get('/health', (req, res) => {
 
 // ---------- SPONSORS SCRAPER ----------
 let sponsorsCache = { data: null, expires: 0 };
+let sponsorsDebugCache = { data: null, expires: 0 };
 
 async function fetchSponsors(debug = false) {
   const now = Date.now();
-  if (sponsorsCache.data && now < sponsorsCache.expires) return sponsorsCache.data;
+  const cache = debug ? sponsorsDebugCache : sponsorsCache;
+  if (cache.data && now < cache.expires) return cache.data;
 
   const res = await fetch('https://www.online-dice.com/roll-color-dice/4/', {
     headers: {
@@ -165,7 +167,9 @@ async function fetchSponsors(debug = false) {
     debug: debug ? { leftCount: left.length, rightCount: right.length } : undefined
   };
 
-  sponsorsCache = { data, expires: now + 60000 }; // 60s cache
+  const cache = debug ? sponsorsDebugCache : sponsorsCache;
+  cache.data = data;
+  cache.expires = now + 60000; // 60s cache
   return data;
 }
 
