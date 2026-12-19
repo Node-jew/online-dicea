@@ -34,35 +34,120 @@ app.get('/health', (req, res) => {
 // ---------- SPONSORS SCRAPER ----------
 let sponsorsCache = { data: null, expires: 0 };
 
-async function fetchSponsors() {
+async function fetchSponsors(debug = false) {
   const now = Date.now();
   if (sponsorsCache.data && now < sponsorsCache.expires) return sponsorsCache.data;
 
-  const res = await fetch('https://www.online-dice.com/roll-color-dice/4/');
+  const res = await fetch('https://www.online-dice.com/roll-color-dice/4/', {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; DiceBot/1.0)' }
+  });
   const html = await res.text();
   const $ = cheerio.load(html);
 
-  const parseWidget = (id) => {
-    const widget = $(`#${id}`);
-    if (!widget.length) return [];
-    return widget.find('a.streamer').map((i, el) => {
+  // Debug: log what widgets exist
+  if (debug) {
+    console.log('[Sponsors] Page title:', $('title').text());
+    console.log('[Sponsors] All widget IDs:', $('[id*="widget"]').map((i, el) => $(el).attr('id')).get());
+    console.log('[Sponsors] All streamer links:', $('a[href*="tiktok"], a[href*="twitch"]').map((i, el) => ({ class: $(el).attr('class'), href: $(el).attr('href') })).get());
+  }
+
+  // Try multiple possible widget selectors
+  const widgetSelectors = [
+    '#streamer-widget-left',
+    '#streamer-widget-right',
+    '[id*="streamer-widget"]',
+    '.streamer-widget',
+    '#left-sponsors', '#right-sponsors',
+    '#sponsors-left', '#sponsors-right'
+  ];
+
+  const parseWidget = ($widget) => {
+    if (!$widget || !$widget.length) return [];
+    // Try multiple streamer link selectors
+    const streamerLinks = $widget.find('a.streamer, a[href*="tiktok"], a[href*="twitch"]').filter((i, el) => {
       const $el = $(el);
-      const avatar = $el.find('.streamer-avatar img');
+      return $el.find('img').length > 0 || $el.find('.streamer-avatar').length > 0 || $el.text().includes('@');
+    });
+
+    if (debug) console.log('[Sponsors] Found streamer links:', streamerLinks.length);
+
+    return streamerLinks.map((i, el) => {
+      const $el = $(el);
+      const avatar = $el.find('.streamer-avatar img, img').first();
+      const nicknameEl = $el.find('.streamer-nickname, .nickname, [class*="nick"]').first();
+      const handleEl = $el.find('.streamer-handle, .handle, [class*="handle"]').first();
+
+      let name = nicknameEl.find('span').first().text().trim();
+      if (!name) name = nicknameEl.clone().children().remove().end().text().trim();
+      if (!name && $el.text().includes('@')) {
+        // Extract from text like "name @handle"
+        const text = $el.text().trim();
+        const parts = text.split('@');
+        name = parts[0].trim();
+      }
+
+      let handle = handleEl.text().trim();
+      if (!handle && $el.text().includes('@')) {
+        const match = $el.text().match(/@[\w.]+/);
+        handle = match ? match[0] : '';
+      }
+
       return {
-        name: $el.find('.streamer-nickname span').first().text().trim(),
-        handle: $el.find('.streamer-handle').text().trim(),
-        href: $el.attr('href'),
-        image: avatar.attr('src'),
-        live: $el.hasClass('live') || avatar.hasClass('live'),
-        highlight: $el.hasClass('highlight')
+        name: name || 'Unknown',
+        handle: handle || '',
+        href: $el.attr('href') || '',
+        image: avatar.attr('src') || avatar.attr('data-src') || '',
+        live: $el.hasClass('live') || avatar.hasClass('live') || $el.find('.live-indicator').length > 0,
+        highlight: $el.hasClass('highlight') || $el.hasClass('live')
       };
     }).get();
   };
 
+  // Try to find left/right widgets
+  let leftWidget = null, rightWidget = null;
+
+  for (const sel of widgetSelectors) {
+    const widgets = $(sel);
+    if (widgets.length >= 2) {
+      leftWidget = widgets.first();
+      rightWidget = widgets.last();
+      break;
+    } else if (widgets.length === 1) {
+      const id = widgets.attr('id') || '';
+      const cls = widgets.attr('class') || '';
+      if (id.includes('left') || cls.includes('left') || widgets.prevAll().length < widgets.nextAll().length) {
+        leftWidget = widgets;
+      } else {
+        rightWidget = widgets;
+      }
+    }
+  }
+
+  // Fallback: try to find any two distinct widget areas
+  if (!leftWidget || !rightWidget) {
+    const allWidgets = $('[id*="widget"], .widget, [class*="sponsor"]').filter((i, el) => {
+      return $(el).find('a[href*="tiktok"], a[href*="twitch"]').length > 0;
+    });
+    if (allWidgets.length >= 2) {
+      leftWidget = allWidgets.first();
+      rightWidget = allWidgets.last();
+    }
+  }
+
+  const left = parseWidget(leftWidget);
+  const right = parseWidget(rightWidget);
+
+  if (debug) {
+    console.log('[Sponsors] Left count:', left.length, 'Right count:', right.length);
+    console.log('[Sponsors] Left:', JSON.stringify(left));
+    console.log('[Sponsors] Right:', JSON.stringify(right));
+  }
+
   const data = {
-    left: parseWidget('streamer-widget-left'),
-    right: parseWidget('streamer-widget-right'),
-    lastUpdated: new Date().toISOString()
+    left,
+    right,
+    lastUpdated: new Date().toISOString(),
+    debug: debug ? { leftCount: left.length, rightCount: right.length } : undefined
   };
 
   sponsorsCache = { data, expires: now + 60000 }; // 60s cache
@@ -71,11 +156,12 @@ async function fetchSponsors() {
 
 app.get('/api/sponsors', async (req, res) => {
   try {
-    const data = await fetchSponsors();
+    const debug = req.query.debug === '1';
+    const data = await fetchSponsors(debug);
     res.json(data);
   } catch (e) {
     console.error('[Sponsors] fetch failed:', e);
-    res.status(500).json({ error: 'Failed to fetch sponsors' });
+    res.status(500).json({ error: 'Failed to fetch sponsors', details: e.message });
   }
 });
 
