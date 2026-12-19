@@ -1218,9 +1218,14 @@ async function syncSponsors() {
     const res = await fetch('https://online-dicea-1.onrender.com/api/sponsors');
     if (!res.ok) throw new Error('Failed');
     const data = await res.json();
-    renderSponsors(data.left, '#streamer-widget-left', 47);
-    renderSponsors(data.right, '#streamer-widget-right', 50);
-    console.log('[Sponsors] Synced at', data.lastUpdated);
+    // Only update if API returned actual sponsors (not empty due to Cloudflare block)
+    if (data.left?.length > 0 || data.right?.length > 0) {
+      renderSponsors(data.left, '#streamer-widget-left', 47);
+      renderSponsors(data.right, '#streamer-widget-right', 50);
+      console.log('[Sponsors] Synced at', data.lastUpdated);
+    } else {
+      console.log('[Sponsors] Empty response, keeping current sponsors');
+    }
   } catch (e) {
     console.log('[Sponsors] Sync failed:', e);
   }
