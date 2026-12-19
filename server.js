@@ -45,16 +45,19 @@ async function fetchSponsors(debug = false) {
   
   // Multiple text extraction services (some may work without auth)
   const services = [
-    // textise dot iitty via jina.ai
+    // r.jina.ai direct with target URL
+    'https://r.jina.ai/http://www.online-dice.com/roll-color-dice/4/',
+    'https://r.jina.ai/https://www.online-dice.com/roll-color-dice/4/',
+    // textise dot iitty via jina.ai (textise dot iitty = textise dot iitty)
     'https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    'https://r.jina.ai/https://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    // textise dot iitty direct
+    'http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    'https://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    // r.jina.ai with textise dot iitty
+    'https://r.jina.ai/http://r.jina.ai/http://textise dot iitty.com',
     // Bing cache via jina.ai
     'https://r.jina.ai/http://cc.bingj.com/cache.aspx?d=503-1405-2025&u=www.online-dice.com/roll-color-dice/4/',
-    // textise dot iitty direct
-    'https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
-    // r.jina.ai with textise dot iitty
-    'https://r.jina.ai/https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
-    // textise dot iitty with cc.b
-    'https://r.jina.ai/http://textise dot iitty.com/http://cc.bingj.com/cache.aspx?d=503-1405-2025&u=www.online-dice.com/roll-color-dice/4/',
   ];
   
   for (const svc of services) {
