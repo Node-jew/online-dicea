@@ -12,7 +12,7 @@ app.use(express.json());
 const VALID_KEYS = new Set([
   'mamukavarbozo',
   'kutuylapia',
-  'nanetavarbiwo',
+  'nanetaxodzebiwo',
   // 'ANOTHER-KEY-HERE',
 ]);
 
