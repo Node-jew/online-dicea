@@ -12,19 +12,48 @@ app.use(express.json());
 const VALID_KEYS = new Set([
   'mamukavarbozo',
   'kutuylapia',
-  'nanetaxodzebiwo',
+  'nanetavarbiwo',
   // 'ANOTHER-KEY-HERE',
 ]);
 
+// HWID storage: key -> hwid
+const KEY_HWID = new Map();
+
 app.post('/validate-key', (req, res) => {
-  const { key } = req.body || {};
+  const { key, hwid } = req.body || {};
   if (!key) {
     return res.status(400).json({ valid: false, error: 'No key provided' });
   }
-  if (VALID_KEYS.has(key.trim())) {
-    return res.json({ valid: true });
+  const cleanKey = key.trim();
+  if (!VALID_KEYS.has(cleanKey)) {
+    return res.json({ valid: false, error: 'Invalid key' });
   }
-  res.json({ valid: false });
+  
+  // Check HWID
+  const existingHwid = KEY_HWID.get(cleanKey);
+  if (existingHwid && existingHwid !== hwid) {
+    return res.json({ valid: false, error: 'Key already used on another device' });
+  }
+  
+  // Bind HWID on first use
+  if (!existingHwid && hwid) {
+    KEY_HWID.set(cleanKey, hwid);
+  }
+  
+  res.json({ valid: true });
+});
+
+// Optional: admin endpoint to reset HWID for a key
+app.post('/admin/reset-hwid', (req, res) => {
+  const { key, adminSecret } = req.body || {};
+  if (adminSecret !== 'YOUR_ADMIN_SECRET') {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  if (key && KEY_HWID.has(key)) {
+    KEY_HWID.delete(key);
+    return res.json({ success: true, message: 'HWID reset' });
+  }
+  res.json({ success: false, message: 'Key not found' });
 });
 
 app.get('/health', (req, res) => {
