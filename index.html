@@ -209,7 +209,7 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 
 /* Both panels - vertical stretch (top to bottom) */
 #streamer-widget-left a.streamer,
-#streamer-widget-right a.streamer{padding:12px 3px}
+#streamer-widget-right a.streamer{padding:14px 3px}
 #streamer-widget-left .streamer-avatar,
 #streamer-widget-right .streamer-avatar{height:60px;width:60px}
 #streamer-widget-left .streamer-avatar img,
@@ -536,8 +536,8 @@ body { background: #08f radial-gradient(#f1f9ff, #08f) !important; }
 
       <!-- NEW ID SECTION -->
       <div class="id-section">
-          <p style="font-family: Arial,sans-serif;font-size:14px;width: calc(100% - 10px);box-sizing: border-box;margin: 15px auto 0;display: block;color: #fff;font-weight: 400;border-radius: 4px;background: none;padding: 0;">ID: <span id="game-id-text" style="display:inline;font-size:24px;font-weight:700;letter-spacing:0.05em;color: #fff;background: none;padding: 0;border-radius: 0;margin: 0;text-decoration:none;">ZAyJUfT35N</span></p>
-          <p id="infomsg" style="color: red;font-size: 16px;line-height: 1.6em;margin: 10px auto 0;max-width: 90%;padding: 12px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);font-weight: 600;font-family: Arial, sans-serif;">⚠️ Beware: @senidxz (1399zaik) is rigging with fake game ID.</p> <!-- w -->
+          <p style="font-family: Arial,sans-serif;font-size:14px;width: calc(100% - 10px);box-sizing: border-box;margin: 15px auto 0;display: block;color: #fff;font-weight: 400;border-radius: 4px;background: none;padding: 0;">ID: <span id="game-id-text" style="display:inline;font-size:24px;font-weight:700;letter-spacing:0.05em;color: #fff;background: none;padding: 0;border-radius: 0;margin: 0;text-decoration:none;">D1URWt2Hr2</span></p>
+          <!-- <p id="infomsg" style="color: red;font-size: 16px;line-height: 1.6em;margin: 10px auto 0;max-width: 90%;padding: 12px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);font-weight: 600;font-family: Arial, sans-serif;">⚠️ Beware: @bujakee / @boyjeyk (Jakebuuu) is rigging.</p> -->
           <p id="infomsg-verify" style="color: blue;font-size: 18px;line-height: 1.6em;margin: 10px auto 0;padding: 6px 20px;background: #fff;border-radius: 8px;box-shadow: 0 2px 5px rgba(0,0,0,0.2);width: 90%;max-width: 320px;box-sizing: border-box;text-align: center;font-weight: 600;font-family: Arial, sans-serif;">⏱️ <a id="verify-btn" target="_blank" href="https://www.online-dice.com/verify/D1URWt2Hr2/" style="color: blue;text-decoration: underline;font-weight: 600;font-family: Arial, sans-serif;">Verify History</a></p>
           <script>
           const gameidcodetext = document.getElementById("game-id-text");
@@ -1129,18 +1129,58 @@ window.REFERENCE_COMMUNITY = {"widgets": {"streamer-widget-left": [{"name": "rik
 
 </script>
 <script>
+// ---------- HWID GENERATION ----------
+function generateHWID() {
+  let hwid = localStorage.getItem('dice_hwid');
+  if (!hwid) {
+    // Simple canvas fingerprint + entropy
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.textBaseline = 'top';
+    ctx.font = '14px Arial';
+    ctx.fillText('HWID', 2, 2);
+    const canvasFp = canvas.toDataURL();
+    
+    const entropy = [
+      navigator.userAgent,
+      navigator.language,
+      screen.width + 'x' + screen.height,
+      screen.colorDepth,
+      new Date().getTimezoneOffset(),
+      navigator.hardwareConcurrency || 'unknown',
+      navigator.deviceMemory || 'unknown',
+      canvasFp.slice(0, 50)
+    ].join('|');
+    
+    // Simple hash
+    let hash = 0;
+    for (let i = 0; i < entropy.length; i++) {
+      hash = ((hash << 5) - hash) + entropy.charCodeAt(i);
+      hash |= 0;
+    }
+    hwid = Math.abs(hash).toString(36) + Date.now().toString(36);
+    localStorage.setItem('dice_hwid', hwid);
+  }
+  return hwid;
+}
+</script>
+<script>
 // ---------- KEY SYSTEM (SERVER-VALIDATED) ----------
 window.keyValidated = false;
 const KEY_API_URL = 'https://online-dicea.onrender.com/validate-key';
 
 async function validateKey(key) {
   try {
+    const hwid = generateHWID();
     const res = await fetch(KEY_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key }),
+      body: JSON.stringify({ key, hwid }),
     });
     const data = await res.json();
+    if (!data.valid && data.error) {
+      console.log('[Key] Validation failed:', data.error);
+    }
     return data.valid === true;
   } catch (e) {
     console.log('[Key] API unreachable:', e);
