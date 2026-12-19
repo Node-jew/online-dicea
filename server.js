@@ -40,12 +40,17 @@ async function fetchSponsors(debug = false) {
   const cache = debug ? sponsorsDebugCache : sponsorsCache;
   if (cache.data && now < cache.expires) return cache.data;
 
-  // Try jina.ai first (bypasses Cloudflare)
-  let html;
+  // Try jina.ai first (bypasses Cloudflare) - returns markdown/text
+  let html, isJina = false;
   try {
     const jinaRes = await fetch('https://r.jina.ai/http://www.online-dice.com/roll-color-dice/4/');
-    html = await jinaRes.text();
-    if (!html || html.length < 500) throw new Error('Jina response too small');
+    const text = await jinaRes.text();
+    if (text && text.length > 500) {
+      html = text;
+      isJina = true;
+    } else {
+      throw new Error('Jina response too small');
+    }
   } catch (e) {
     console.log('[Sponsors] Jina failed, trying direct:', e.message);
     // Fallback to direct with headers
@@ -69,13 +74,59 @@ async function fetchSponsors(debug = false) {
     });
     html = await res.text();
   }
-  const $ = cheerio.load(html);
+  
+  let $;
+  let jinaText = '';
+  if (isJina) {
+    jinaText = html; // jina markdown text
+    $ = null;
+  } else {
+    $ = cheerio.load(html);
+  }
 
   // Debug: log what widgets exist
   if (debug) {
-    console.log('[Sponsors] Page title:', $('title').text());
-    console.log('[Sponsors] All widget IDs:', $('[id*="widget"]').map((i, el) => $(el).attr('id')).get());
-    console.log('[Sponsors] All streamer links:', $('a[href*="tiktok"], a[href*="twitch"]').map((i, el) => ({ class: $(el).attr('class'), href: $(el).attr('href') })).get());
+    if ($) {
+      console.log('[Sponsors] Page title:', $('title').text());
+      console.log('[Sponsors] All widget IDs:', $('[id*="widget"]').map((i, el) => $(el).attr('id')).get());
+      console.log('[Sponsors] All streamer links:', $('a[href*="tiktok"], a[href*="twitch"]').map((i, el) => ({ class: $(el).attr('class'), href: $(el).attr('href') })).get());
+    } else {
+      console.log('[Sponsors] Jina text length:', jinaText.length);
+      console.log('[Sponsors] Jina preview:', jinaText.slice(0, 2000));
+    }
+  }
+
+  // Parse jina.ai markdown if no Cheerio
+  let left = [], right = [];
+  if (!$ && jinaText) {
+    const lines = jinaText.split('\n');
+    let inLeft = false, inRight = false;
+    
+    for (const line of lines) {
+      const l = line.toLowerCase();
+      if (l.includes('trusted sponsors') || l.includes('left')) { inLeft = true; inRight = false; }
+      if (l.includes('right') && l.includes('sponsor')) { inRight = true; inLeft = false; }
+      
+      const linkMatch = line.match(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/);
+      const imgMatch = line.match(/!\[[^\]]*\]\((https?:\/\/[^\)]+)\)/);
+      const handleMatch = line.match(/@[\w.]+/);
+      
+      if (linkMatch && (handleMatch || imgMatch)) {
+        const name = linkMatch[1].trim();
+        const href = linkMatch[2].trim();
+        const handle = handleMatch ? handleMatch[0] : '';
+        const image = imgMatch ? imgMatch[1] : '';
+        const live = line.toLowerCase().includes('live');
+        const highlight = line.toLowerCase().includes('highlight') || live;
+        
+        const entry = { name, handle, href, image, live, highlight };
+        if (inLeft) left.push(entry);
+        else if (inRight) right.push(entry);
+        else left.push(entry);
+      }
+    }
+    
+    if (debug) console.log('[Sponsors] Jina parsed - Left:', left.length, 'Right:', right.length);
   }
 
   // Try multiple possible widget selectors
@@ -130,51 +181,54 @@ async function fetchSponsors(debug = false) {
     }).get();
   };
 
-  // Try to find left/right widgets
+  // Try to find left/right widgets (Cheerio only)
   let leftWidget = null, rightWidget = null;
 
-  for (const sel of widgetSelectors) {
-    const widgets = $(sel);
-    if (widgets.length >= 2) {
-      leftWidget = widgets.first();
-      rightWidget = widgets.last();
-      break;
-    } else if (widgets.length === 1) {
-      const id = widgets.attr('id') || '';
-      const cls = widgets.attr('class') || '';
-      if (id.includes('left') || cls.includes('left') || widgets.prevAll().length < widgets.nextAll().length) {
-        leftWidget = widgets;
-      } else {
-        rightWidget = widgets;
+  if ($) {
+    for (const sel of widgetSelectors) {
+      const widgets = $(sel);
+      if (widgets.length >= 2) {
+        leftWidget = widgets.first();
+        rightWidget = widgets.last();
+        break;
+      } else if (widgets.length === 1) {
+        const id = widgets.attr('id') || '';
+        const cls = widgets.attr('class') || '';
+        if (id.includes('left') || cls.includes('left') || widgets.prevAll().length < widgets.nextAll().length) {
+          leftWidget = widgets;
+        } else {
+          rightWidget = widgets;
+        }
+      }
+    }
+
+    // Fallback: try to find any two distinct widget areas
+    if (!leftWidget || !rightWidget) {
+      const allWidgets = $('[id*="widget"], .widget, [class*="sponsor"]').filter((i, el) => {
+        return $(el).find('a[href*="tiktok"], a[href*="twitch"]').length > 0;
+      });
+      if (allWidgets.length >= 2) {
+        leftWidget = allWidgets.first();
+        rightWidget = allWidgets.last();
       }
     }
   }
 
-  // Fallback: try to find any two distinct widget areas
-  if (!leftWidget || !rightWidget) {
-    const allWidgets = $('[id*="widget"], .widget, [class*="sponsor"]').filter((i, el) => {
-      return $(el).find('a[href*="tiktok"], a[href*="twitch"]').length > 0;
-    });
-    if (allWidgets.length >= 2) {
-      leftWidget = allWidgets.first();
-      rightWidget = allWidgets.last();
-    }
-  }
-
-  const left = parseWidget(leftWidget);
-  const right = parseWidget(rightWidget);
+  // Use jina.ai parsed data if available, otherwise Cheerio
+  let finalLeft = left.length > 0 ? left : (leftWidget ? parseWidget(leftWidget) : []);
+  let finalRight = right.length > 0 ? right : (rightWidget ? parseWidget(rightWidget) : []);
 
   if (debug) {
-    console.log('[Sponsors] Left count:', left.length, 'Right count:', right.length);
-    console.log('[Sponsors] Left:', JSON.stringify(left));
-    console.log('[Sponsors] Right:', JSON.stringify(right));
+    console.log('[Sponsors] Left count:', finalLeft.length, 'Right count:', finalRight.length);
+    console.log('[Sponsors] Left:', JSON.stringify(finalLeft));
+    console.log('[Sponsors] Right:', JSON.stringify(finalRight));
   }
 
   const data = {
-    left,
-    right,
+    left: finalLeft,
+    right: finalRight,
     lastUpdated: new Date().toISOString(),
-    debug: debug ? { leftCount: left.length, rightCount: right.length } : undefined
+    debug: debug ? { leftCount: finalLeft.length, rightCount: finalRight.length } : undefined
   };
 
   const targetCache = debug ? sponsorsDebugCache : sponsorsCache;
