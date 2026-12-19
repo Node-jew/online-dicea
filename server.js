@@ -40,20 +40,41 @@ async function fetchSponsors(debug = false) {
   const cache = debug ? sponsorsDebugCache : sponsorsCache;
   if (cache.data && now < cache.expires) return cache.data;
 
-  // Try jina.ai first (bypasses Cloudflare) - returns markdown/text
-  let html, isJina = false;
-  try {
-    const jinaRes = await fetch('https://r.jina.ai/http://www.online-dice.com/roll-color-dice/4/');
-    const text = await jinaRes.text();
-    if (text && text.length > 500) {
-      html = text;
-      isJina = true;
-    } else {
-      throw new Error('Jina response too small');
+  // Try multiple text extraction services to bypass Cloudflare
+  let html, isJina = false, jinaText = '';
+  
+  // Service 1: r.jina.ai with https
+  const services = [
+    'https://r.jina.ai/https://www.online-dice.com/roll-color-dice/4/',
+    'https://r.jina.ai/http://www.online-dice.com/roll-color-dice/4/',
+    'https://r.jina.ai/https://r.jina.ai/https://www.online-dice.com/roll-color-dice/4/',
+  ];
+  
+  for (const svc of services) {
+    try {
+      console.log('[Sponsors] Trying:', svc);
+      const res = await fetch(svc);
+      const text = await res.text();
+      console.log('[Sponsors] Response preview:', text.slice(0, 300));
+      if (text && text.length > 1000 && !text.includes('Just a moment')) {
+        jinaText = text;
+        isJina = true;
+        console.log('[Sponsors] Success with:', svc, 'length:', text.length);
+        break;
+      } else {
+        console.log('[Sponsors] Failed:', svc, 'length:', text.length, 'has challenge:', text.includes('Just a moment'));
+      }
+    } catch (e) {
+      console.log('[Sponsors] Error with', svc, ':', e.message);
     }
-  } catch (e) {
-    console.log('[Sponsors] Jina failed, trying direct:', e.message);
+  }
+  
+  let $;
+  if (isJina) {
+    $ = null;
+  } else {
     // Fallback to direct with headers
+    console.log('[Sponsors] All text services failed, trying direct...');
     const res = await fetch('https://www.online-dice.com/roll-color-dice/4/', {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -73,14 +94,6 @@ async function fetchSponsors(debug = false) {
       }
     });
     html = await res.text();
-  }
-  
-  let $;
-  let jinaText = '';
-  if (isJina) {
-    jinaText = html; // jina markdown text
-    $ = null;
-  } else {
     $ = cheerio.load(html);
   }
 
