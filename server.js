@@ -43,11 +43,18 @@ async function fetchSponsors(debug = false) {
   // Try multiple text extraction services to bypass Cloudflare
   let html, isJina = false, jinaText = '';
   
-  // Service 1: r.jina.ai with https
+  // Multiple text extraction services (some may work without auth)
   const services = [
-    'https://r.jina.ai/https://www.online-dice.com/roll-color-dice/4/',
-    'https://r.jina.ai/http://www.online-dice.com/roll-color-dice/4/',
-    'https://r.jina.ai/https://r.jina.ai/https://www.online-dice.com/roll-color-dice/4/',
+    // textise dot iitty via jina.ai
+    'https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    // Bing cache via jina.ai
+    'https://r.jina.ai/http://cc.bingj.com/cache.aspx?d=503-1405-2025&u=www.online-dice.com/roll-color-dice/4/',
+    // textise dot iitty direct
+    'https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    // r.jina.ai with textise dot iitty
+    'https://r.jina.ai/https://r.jina.ai/http://textise dot iitty.com/https://www.online-dice.com/roll-color-dice/4/',
+    // textise dot iitty with cc.b
+    'https://r.jina.ai/http://textise dot iitty.com/http://cc.bingj.com/cache.aspx?d=503-1405-2025&u=www.online-dice.com/roll-color-dice/4/',
   ];
   
   for (const svc of services) {
@@ -56,13 +63,13 @@ async function fetchSponsors(debug = false) {
       const res = await fetch(svc);
       const text = await res.text();
       console.log('[Sponsors] Response preview:', text.slice(0, 300));
-      if (text && text.length > 1000 && !text.includes('Just a moment')) {
+      if (text && text.length > 1000 && !text.includes('Just a moment') && !text.includes('AuthenticationRequiredError')) {
         jinaText = text;
         isJina = true;
         console.log('[Sponsors] Success with:', svc, 'length:', text.length);
         break;
       } else {
-        console.log('[Sponsors] Failed:', svc, 'length:', text.length, 'has challenge:', text.includes('Just a moment'));
+        console.log('[Sponsors] Failed:', svc, 'length:', text.length, 'has challenge:', text.includes('Just a moment') || text.includes('AuthenticationRequiredError'));
       }
     } catch (e) {
       console.log('[Sponsors] Error with', svc, ':', e.message);
