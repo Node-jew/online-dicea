@@ -330,8 +330,18 @@ a.streamer.highlight:hover{background:rgba(225,225,225,.5)}
 .blurred2{filter:blur(7px) opacity(.9);cursor:pointer}
 
 /* Anti-ban hover states */
-.blurred.blurred-hover { filter: blur(0) opacity(1); transition: filter 0.03s ease; cursor: default; }
-.blurred2.blurred-hover-instant { filter: blur(0) opacity(1); transition: none; cursor: default; }
+.color-block.blurred.blurred-hover,
+.num-die.blurred.blurred-hover {
+  filter: blur(0) opacity(1) !important;
+  transition: filter 0.1s ease !important;
+  cursor: default;
+}
+.color-block.blurred2.blurred-hover-instant,
+.num-die.blurred2.blurred-hover-instant {
+  filter: blur(0) opacity(1) !important;
+  transition: none !important;
+  cursor: default;
+}
 /* STREAMERS - DESKTOP VISIBLE, MOBILE HIDDEN */
 #streamer-widget-mobile, #show-streamers { display: none !important; visibility: hidden !important; pointer-events: none !important; opacity: 0 !important; }
 /* ID SECTION - MATCH IMAGE */
