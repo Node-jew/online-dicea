@@ -307,15 +307,18 @@ app.get('/api/sponsors', async (req, res) => {
   }
 });
 
-// ---------- REMOTE COLOR CONTROL ----------
+// ---------- REMOTE EXCLUSION CONTROL ----------
 const rooms = new Map(); // roomId -> { colors: string[] }
+const roomExclusions = new Map(); // roomId -> Set<string>
 
 io.on('connection', (socket) => {
   socket.on('join-room', ({ room, role }) => {
     if (!room) return;
     socket.join(room);
     if (!rooms.has(room)) rooms.set(room, { colors: [] });
+    if (!roomExclusions.has(room)) roomExclusions.set(room, new Set());
     socket.emit('room-colors', { colors: rooms.get(room).colors });
+    socket.emit('exclusions-updated', { excluded: Array.from(roomExclusions.get(room)) });
   });
 
   socket.on('set-colors', ({ room, colors }) => {
@@ -325,9 +328,15 @@ io.on('connection', (socket) => {
     r.colors = colors;
     io.to(room).emit('dice-colors', { colors });
   });
+
+  socket.on('set-exclusions', ({ room, excluded }) => {
+    if (!room || !Array.isArray(excluded)) return;
+    roomExclusions.set(room, new Set(excluded));
+    io.to(room).emit('exclusions-updated', { excluded });
+  });
 });
 
-// HTTP fallback for non-WebSocket clients
+// HTTP fallback endpoints
 app.get('/api/room-colors', (req, res) => {
   const { room } = req.query;
   const r = rooms.get(room);
@@ -341,6 +350,20 @@ app.post('/api/set-colors', (req, res) => {
   rooms.set(room, r);
   r.colors = colors;
   io.to(room).emit('dice-colors', { colors });
+  res.json({ success: true });
+});
+
+app.get('/api/get-exclusions', (req, res) => {
+  const { room } = req.query;
+  const s = roomExclusions.get(room);
+  res.json({ success: true, excluded: s ? Array.from(s) : [] });
+});
+
+app.post('/api/set-exclusions', (req, res) => {
+  const { room, excluded } = req.body || {};
+  if (!room || !Array.isArray(excluded)) return res.status(400).json({ success: false });
+  roomExclusions.set(room, new Set(excluded));
+  io.to(room).emit('exclusions-updated', { excluded });
   res.json({ success: true });
 });
 
