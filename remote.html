@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Dice Remote — Phone Color Control</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #08f; color: #fff; padding: 12px; text-align: center; margin: 0; }
+  h1 { font-size: 22px; margin: 0 0 10px 0; }
+  .card { background: rgba(255,255,255,0.12); border-radius: 16px; padding: 14px; margin-bottom: 12px; display: inline-block; }
+  .status { font-size: 13px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; display: inline-block; }
+  .status.on { background: rgba(76,200,76,0.3); border: 1px solid #4caf50; color: #a8f0a8; }
+  .status.off { background: rgba(200,76,76,0.3); border: 1px solid #f44336; color: #f0a8a8; }
+  .row { display: flex; gap: 8px; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
+  .btn { flex: 1 1 70px; min-width: 70px; height: 60px; border-radius: 12px; border: none; font-size: 18px; font-weight: bold; cursor: pointer; color: #fff; }
+  .btn.red { background: #c00; }
+  .btn.orange { background: #f90; }
+  .btn.gold { background: #da0; color: #000; }
+  .btn.green { background: #080; }
+  .btn.blue { background: #00c; }
+  .btn.purple { background: #808; }
+  .btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn.all { flex: 1 1 100%; max-width: 220px; background: #444; margin-top: 6px; }
+  input.room { padding: 8px; border-radius: 8px; border: none; font-size: 14px; width: 100%; max-width: 220px; margin: 6px 0; text-align: center; }
+  .dice-count { margin: 8px 0; font-size: 14px; }
+  select.dice-count { padding: 6px; border-radius: 8px; font-size: 14px; }
+  .hint { font-size: 12px; color: #cfdefb; margin-top: 10px; line-height: 1.4; }
+  .per-die-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+  .per-die { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+  .per-die .lbl { font-size: 11px; margin-bottom: 4px; }
+  .per-die .btn { width: 44px; height: 44px; font-size: 13px; margin: 2px 0; }
+</style>
+</head>
+<body>
+<h1>🎲 Dice Remote</h1>
+
+<div class="card">
+  <div style="margin-bottom:6px;">Room ID</div>
+  <input type="text" id="roomInput" class="room" placeholder="e.g. myroom123" value="default"/>
+  <div id="status" class="status off">● Not connected</div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:8px;">Number of dice</div>
+  <select id="diceCount" class="dice-count"></select>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:8px;">Set ALL dice to color</div>
+  <div class="row">
+    <button class="btn red" data-color="red">Red</button>
+    <button class="btn orange" data-color="orange">Orange</button>
+    <button class="btn gold" data-color="gold">Gold</button>
+    <button class="btn green" data-color="green">Green</button>
+    <button class="btn blue" data-color="blue">Blue</button>
+    <button class="btn purple" data-color="purple">Purple</button>
+  </div>
+  <button class="btn all" id="applyAll">Apply to ALL dice</button>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px;font-size:13px;">Per die:</div>
+  <div id="perDice" class="per-die-wrap"></div>
+</div>
+
+<div class="hint">Open <b>mine.html?room=YOUR_ROOM</b> on the main screen, then pick colors on this phone. Both must use the same Room ID.</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // CHANGE THIS to your deployed Render/Railway server URL
+  const BACKEND_URL = 'https://dice-557g.onrender.com';
+  const COLORS = ['red','orange','gold','green','blue','purple'];
+  const HEX = { red:'#ff0000', orange:'#ffa500', gold:'#ffd700', green:'#008000', blue:'#0000ff', purple:'#800080' };
+  const roomInput = document.getElementById('roomInput');
+  const status = document.getElementById('status');
+  const diceCountSel = document.getElementById('diceCount');
+  const perDice = document.getElementById('perDice');
+
+  for (let i=1;i<=100;i++) diceCountSel.add(new Option(i, i));
+  diceCountSel.value = 4;
+
+  function buildPerDice(){
+    perDice.innerHTML='';
+    const n = +diceCountSel.value;
+    for(let i=0;i<n;i++){
+      const wrap=document.createElement('div');
+      wrap.className='per-die';
+      const lbl=document.createElement('div'); lbl.className='lbl'; lbl.textContent='Die '+(i+1);
+      wrap.appendChild(lbl);
+      COLORS.forEach(c=>{
+        const b=document.createElement('button');
+        b.className='btn per-die';
+        b.textContent=c;
+        b.style.backgroundColor=HEX[c];
+        b.style.color = (c==='gold'||c==='purple')?'#000':'#fff';
+        b.onclick=()=>setOne(i,c);
+        wrap.appendChild(b);
+      });
+      perDice.appendChild(wrap);
+    }
+  }
+  diceCountSel.onchange=buildPerDice;
+  buildPerDice();
+
+  let socket=null, room='default', lastColor='red';
+  function connect(){
+    room = roomInput.value.trim() || 'default';
+    if(socket){ socket.disconnect(); socket=null; }
+    status.textContent='● Connecting...'; status.className='status off';
+    try{
+      socket = io(BACKEND_URL, { transports: ['websocket','polling'] });
+      socket.on('connect', ()=>{
+        socket.emit('join-room', { room, role: 'controller' });
+        status.textContent='● Connected ('+room+')'; status.className='status on';
+      });
+      socket.on('disconnect', ()=>{
+        status.textContent='● Disconnected'; status.className='status off';
+      });
+    }catch(e){
+      status.textContent='● Error'; status.className='status off';
+      console.log(e);
+    }
+  }
+  function sendColors(colors){
+    if(!socket || !socket.connected){ status.textContent='● Not connected'; return; }
+    socket.emit('set-colors', { room, colors });
+    status.textContent='● Sent '+colors.join(', '); status.className='status on';
+    setTimeout(()=>{ if(socket&&socket.connected) status.textContent='● Connected ('+room+')'; }, 700);
+  }
+  function setAll(color){ lastColor=color; sendColors(Array(+diceCountSel.value).fill(color)); }
+  function setOne(index, color){
+    const arr=Array(+diceCountSel.value).fill(null); arr[index]=color; sendColors(arr);
+  }
+  document.getElementById('applyAll').onclick=()=>setAll(lastColor);
+  document.querySelectorAll('.btn[data-color]').forEach(b=>{
+    b.onclick=()=>{ lastColor=b.dataset.color; setAll(b.dataset.color); };
+  });
+  roomInput.onchange=connect;
+  connect();
+})();
+</script>
+</body>
+</html>
