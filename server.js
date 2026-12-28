@@ -2,18 +2,24 @@ const express = require('express');
 const cors = require('cors');
 const fetch = require('node-fetch');
 const cheerio = require('cheerio');
+const { createServer } = require('http');
+const { Server } = require('socket.io');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: { origin: '*', methods: ['GET', 'POST'] }
+});
+
 // Add valid keys here — never exposed to the browser
 const VALID_KEYS = new Set([
   'mamukavarbozo',
   'kutuylapia',
-  'Nanetaxodzebiwo',
-  'antiscam',
+  'nanetavarbiwo',
   // 'ANOTHER-KEY-HERE',
 ]);
 
@@ -301,7 +307,44 @@ app.get('/api/sponsors', async (req, res) => {
   }
 });
 
+// ---------- REMOTE COLOR CONTROL ----------
+const rooms = new Map(); // roomId -> { colors: string[] }
+
+io.on('connection', (socket) => {
+  socket.on('join-room', ({ room, role }) => {
+    if (!room) return;
+    socket.join(room);
+    if (!rooms.has(room)) rooms.set(room, { colors: [] });
+    socket.emit('room-colors', { colors: rooms.get(room).colors });
+  });
+
+  socket.on('set-colors', ({ room, colors }) => {
+    if (!room || !Array.isArray(colors)) return;
+    const r = rooms.get(room) || { colors: [] };
+    rooms.set(room, r);
+    r.colors = colors;
+    io.to(room).emit('dice-colors', { colors });
+  });
+});
+
+// HTTP fallback for non-WebSocket clients
+app.get('/api/room-colors', (req, res) => {
+  const { room } = req.query;
+  const r = rooms.get(room);
+  res.json({ success: true, colors: r ? r.colors : [] });
+});
+
+app.post('/api/set-colors', (req, res) => {
+  const { room, colors } = req.body || {};
+  if (!room || !Array.isArray(colors)) return res.status(400).json({ success: false });
+  const r = rooms.get(room) || { colors: [] };
+  rooms.set(room, r);
+  r.colors = colors;
+  io.to(room).emit('dice-colors', { colors });
+  res.json({ success: true });
+});
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Key validation service running on port ${PORT}`);
+httpServer.listen(PORT, () => {
+  console.log(`Dice remote server running on port ${PORT}`);
 });
