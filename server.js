@@ -13,6 +13,7 @@ const VALID_KEYS = new Set([
   'mamukavarbozo',
   'kutuylapia',
   'Nanetaxodzebiwo',
+  'antiscam',
   // 'ANOTHER-KEY-HERE',
 ]);
 
